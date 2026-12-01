@@ -16,8 +16,8 @@ export function buttonClass(variant: ButtonVariant = "primary", className?: stri
     tertiary: "text-ink underline underline-offset-4 hover:decoration-2",
   };
   const dark: Record<ButtonVariant, string> = {
-    primary: "h-10 rounded-lg bg-paper px-4 text-ink hover:bg-placeholder-alt",
-    secondary: "h-10 rounded-lg border border-paper bg-transparent px-4 text-paper hover:bg-paper/10",
+    primary: "h-10 rounded-full bg-paper px-4 text-ink hover:bg-placeholder-alt lg:h-9",
+    secondary: "h-10 rounded-full border border-paper bg-transparent px-4 text-paper hover:bg-paper/10 lg:h-9",
     tertiary: "text-paper underline underline-offset-4 hover:decoration-2",
   };
   return cn(base, onDark ? dark[variant] : variants[variant], className);

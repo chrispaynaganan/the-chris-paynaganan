@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { submitInquiry } from "@/app/actions/inquiry";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { buttonClass } from "@/components/ui/button";
 import { Notice } from "@/components/ui/Notice";
@@ -78,7 +79,7 @@ export function InquiryForm({
 
   const field = (k: keyof Values) =>
     cn(
-      "min-h-10 w-full rounded-lg px-3 py-2 text-sm transition",
+      "min-h-10 w-full rounded-full px-4 py-2 text-sm transition",
       // On black: frosted glass, so the glow behind the page shows through, blurred.
       // Native dropdown options keep a solid black background (**:bg-ink).
       dark ? "bg-paper/5 text-paper backdrop-blur-md placeholder:text-paper/40 **:bg-ink" : "bg-paper text-ink",
@@ -195,42 +196,51 @@ export function InquiryForm({
       {v.build && (
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label htmlFor="f-build" className={labelClass}>Your custom bundle</label>
-          <textarea id="f-build" rows={8} value={v.build} onChange={set("build")} className={cn(field("build"), "resize-y font-mono text-xs")} />
+          <textarea id="f-build" rows={8} value={v.build} onChange={set("build")} className={cn(field("build"), "resize-y rounded-3xl font-mono text-xs")} />
         </div>
       )}
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <label htmlFor="f-problem" className={labelClass}>What’s not working right now? *</label>
-        <textarea id="f-problem" rows={4} value={v.problem} onChange={set("problem")} className={cn(field("problem"), "resize-y")} placeholder="e.g. People visit but don’t book." {...described("problem")} />
+        <textarea id="f-problem" rows={4} value={v.problem} onChange={set("problem")} className={cn(field("problem"), "resize-y rounded-3xl")} placeholder="e.g. People visit but don’t book." {...described("problem")} />
         {err("problem")}
       </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <label htmlFor="f-success" className={labelClass}>What would success look like 6 months after launch?</label>
-        <textarea id="f-success" rows={3} value={v.success} onChange={set("success")} className={cn(field("success"), "resize-y")} />
+        <textarea id="f-success" rows={3} value={v.success} onChange={set("success")} className={cn(field("success"), "resize-y rounded-3xl")} />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="f-budget" className={labelClass}>Budget range *</label>
-        <select id="f-budget" value={v.budget} onChange={set("budget")} className={field("budget")} {...described("budget")}>
-          <option value="">Choose one</option>
-          {budgets.map((b) => <option key={b}>{b}</option>)}
-        </select>
+        <div className="relative">
+          <select id="f-budget" value={v.budget} onChange={set("budget")} className={cn(field("budget"), "cursor-pointer appearance-none pr-10")} {...described("budget")}>
+            <option value="">Choose one</option>
+            {budgets.map((b) => <option key={b}>{b}</option>)}
+          </select>
+          <ChevronDown aria-hidden className={cn("pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2", dark ? "text-paper/70" : "text-muted")} />
+        </div>
         {err("budget")}
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="f-time" className={labelClass}>Timeline *</label>
-        <select id="f-time" value={v.time} onChange={set("time")} className={field("time")} {...described("time")}>
-          <option value="">Choose one</option>
-          {timelines.map((t) => <option key={t}>{t}</option>)}
-        </select>
+        <div className="relative">
+          <select id="f-time" value={v.time} onChange={set("time")} className={cn(field("time"), "cursor-pointer appearance-none pr-10")} {...described("time")}>
+            <option value="">Choose one</option>
+            {timelines.map((t) => <option key={t}>{t}</option>)}
+          </select>
+          <ChevronDown aria-hidden className={cn("pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2", dark ? "text-paper/70" : "text-muted")} />
+        </div>
         {err("time")}
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="f-tier" className={labelClass}>Bundle</label>
-        <select id="f-tier" value={v.tier} onChange={set("tier")} className={field("tier")}>
-          <option value="">Help me choose</option>
-          <option>Custom bundle</option>
-          <optgroup label="For business">{businessBundles.map((b) => <option key={b}>{b}</option>)}</optgroup>
-          <optgroup label="For personal">{bundles.map((b) => <option key={b}>{b}</option>)}</optgroup>
-        </select>
+        <div className="relative">
+          <select id="f-tier" value={v.tier} onChange={set("tier")} className={cn(field("tier"), "cursor-pointer appearance-none pr-10")}>
+            <option value="">Help me choose</option>
+            <option>Custom bundle</option>
+            <optgroup label="For business">{businessBundles.map((b) => <option key={b}>{b}</option>)}</optgroup>
+            <optgroup label="For personal">{bundles.map((b) => <option key={b}>{b}</option>)}</optgroup>
+          </select>
+          <ChevronDown aria-hidden className={cn("pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2", dark ? "text-paper/70" : "text-muted")} />
+        </div>
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="f-heard" className={labelClass}>How did you hear about me?</label>

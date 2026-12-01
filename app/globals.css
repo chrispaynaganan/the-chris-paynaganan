@@ -277,6 +277,18 @@
   }
 }
 
+/* ===== Segmented controls (Glisse) =====
+   Glisse sizes each segment at a fixed 84px, which leaves "For business" pressed
+   against the thumb. Wider, taller segments give every label room on both sides,
+   and match the 36px buttons beside them. */
+.lg-segmented {
+  --lg-tab-width: 7.5rem;
+  --lg-tab-height: 2.25rem;
+}
+.lg-segmented :is(.lg-tab, .lg-tab-copy) {
+  font-size: var(--text-sm);
+}
+
 /* No grey flash when tapping interactive cards on mobile (React Bits PixelCard) */
 @utility no-tap-highlight {
   -webkit-tap-highlight-color: transparent;

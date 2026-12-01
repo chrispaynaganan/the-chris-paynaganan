@@ -150,13 +150,13 @@ export function Header({
               stars={1}
               trailLength={0.3}
               thickness={1}
-              radius={0}
+              radius={20}
               glow={0.6}
               hover="lap"
               clickPulse
               backgroundColor="var(--color-ink)"
               borderColor="color-mix(in srgb, var(--color-paper) 25%, transparent)"
-              className="h-10 px-4 py-0 text-sm font-medium transition active:scale-97"
+              className="h-10 px-4 py-0 text-sm font-medium transition active:scale-97 lg:h-9"
             >
               Start a project
             </StarBorder>
