@@ -46,8 +46,7 @@ export default async function BusinessPage() {
   const industries = ["Healthcare", "Fitness", "Accounting", "Voice & audio", "Coaching", "Maritime", "Personal brands", "SaaS"];
 
   return (
-    // data-edge squares off every corner while this page is open (see globals.css)
-    <div data-theme="dark" data-edge className="relative isolate bg-ink text-paper">
+    <div data-theme="dark" className="relative isolate bg-ink text-paper">
       <BusinessGlow />
       <div className="relative z-1">
       {/* Hero */}

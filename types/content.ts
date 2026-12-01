@@ -20,6 +20,14 @@ export interface Screenshot {
   src?: string;
 }
 
+/** What a client or teammate said about one project. */
+export interface ProjectTestimonial {
+  name: string;
+  /** Their role and company, e.g. "Founder, Resonate" */
+  role: string;
+  quote: string;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -52,6 +60,8 @@ export interface Project {
   facts: { label: string; value: string }[];
   stats: { value: string; label: string }[];
   entries: DiaryEntry[];
+  /** Kind words about this project, shown under the diary. */
+  testimonials?: ProjectTestimonial[];
 }
 
 export interface StampDef {

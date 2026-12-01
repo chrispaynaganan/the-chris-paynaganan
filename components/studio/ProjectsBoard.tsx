@@ -16,7 +16,7 @@ type Row = {
   tags: string[]; stamps: string[]; year: number; years: string; role_short: string; role: string; platform: string;
   status: "live" | "not-shipped" | "handed-off"; live_url: string | null; preview_url: string | null; preview_mobile_url?: string | null; locked?: boolean; docs_url: string | null; design_system_url: string | null;
   screenshots: { label: string; src?: string }[]; facts: Record<string, unknown>[]; stats: Record<string, unknown>[];
-  entries: Record<string, unknown>[]; updated_at: string;
+  entries: Record<string, unknown>[]; testimonials?: Record<string, unknown>[] | null; updated_at: string;
 };
 
 const statuses: Label[] = [
@@ -266,6 +266,22 @@ export function ProjectsBoard() {
             <Section title="Highlights">
               <Repeater label="Quick facts" addLabel="Add fact" blank={{ label: "", value: "" }} itemTitle={(it, i) => String(it.label || `Fact ${i + 1}`)} fields={[{ key: "label", label: "Title" }, { key: "value", label: "Detail", multiline: true, rows: 2 }]} items={open.facts} onCommit={(v) => void patch(open.id, { facts: v })} />
               <Repeater label="Stats" addLabel="Add stat" blank={{ value: "", label: "" }} itemTitle={(it, i) => String(it.value || `Stat ${i + 1}`)} fields={[{ key: "value", label: "Number", }, { key: "label", label: "What it means" }]} items={open.stats} onCommit={(v) => void patch(open.id, { stats: v })} />
+            </Section>
+
+            <Section title="Testimonials" hint="Kind words about this project, shown under the diary. Leave the quote empty to keep one hidden.">
+              <Repeater
+                label="Quotes"
+                addLabel="Add testimonial"
+                blank={{ name: "", role: "", quote: "" }}
+                itemTitle={(it, i) => String(it.name || `Testimonial ${i + 1}`)}
+                fields={[
+                  { key: "name", label: "Name" },
+                  { key: "role", label: "Role and company" },
+                  { key: "quote", label: "What they said", multiline: true, rows: 4 },
+                ]}
+                items={open.testimonials ?? []}
+                onCommit={(v) => void patch(open.id, { testimonials: v })}
+              />
             </Section>
           </div>
         )}

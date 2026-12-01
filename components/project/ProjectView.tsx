@@ -142,6 +142,36 @@ export async function ProjectView({ slug, unlocked = false }: { slug: string; un
             ))}
           </div>
 
+          {!!project.testimonials?.length && (
+            <section aria-labelledby="kind-words" className="flex flex-col gap-5 border-b border-line py-8">
+              <h2 id="kind-words" className="text-xl font-semibold">
+                Kind words
+              </h2>
+              <ul className="flex flex-col gap-4">
+                {project.testimonials.map((t, n) => (
+                  <li key={`${t.name}-${n}`}>
+                    <Reveal delay={n * 0.08} y={10}>
+                      <figure className="flex flex-col gap-5 rounded-card border border-line-strong p-6">
+                        <blockquote className="text-lg">“{t.quote.trim()}”</blockquote>
+                        {(t.name || t.role) && (
+                          <figcaption className="flex items-center gap-3">
+                            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-medium text-paper">
+                              {(t.name || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+                            </span>
+                            <span className="flex flex-col">
+                              {t.name && <span className="font-medium">{t.name}</span>}
+                              {t.role && <span className="text-sm text-muted">{t.role}</span>}
+                            </span>
+                          </figcaption>
+                        )}
+                      </figure>
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {stamps.length > 0 && (
             <section aria-labelledby="trip-stamps" className="flex flex-col gap-5 border-b border-line py-8">
               <h2 id="trip-stamps" className="text-xl font-semibold">Stamps from this trip</h2>

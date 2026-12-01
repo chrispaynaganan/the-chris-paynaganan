@@ -18,6 +18,7 @@ type ProjectRow = {
   year: number; years: string; role_short: string; role: string; platform: string; status: Project["status"];
   live_url: string | null; preview_url?: string | null; preview_mobile_url?: string | null; locked?: boolean | null; docs_url: string | null; design_system_url: string | null;
   screenshots: Project["screenshots"]; facts: Project["facts"]; stats: Project["stats"]; entries: Project["entries"];
+  testimonials?: Project["testimonials"] | null;
 };
 type ItemRow = { board: "business" | "site"; group_key: string; position: number; title: string; data: Record<string, unknown> };
 
@@ -36,6 +37,8 @@ const loadProjects = cache(async (): Promise<Project[]> => {
       year: r.year, years: r.years, roleShort: r.role_short, role: r.role, platform: r.platform, status: r.status,
       liveUrl: r.live_url || undefined, previewUrl: r.preview_url || undefined, previewMobileUrl: r.preview_mobile_url || undefined, locked: r.locked || undefined, docsUrl: r.docs_url || undefined, designSystemUrl: r.design_system_url || undefined,
       screenshots: r.screenshots ?? [], facts: r.facts ?? [], stats: r.stats ?? [], entries: r.entries ?? [],
+      // Only finished ones: a quote with nothing in it never reaches the page
+      testimonials: (r.testimonials ?? []).filter((t) => t?.quote?.trim()),
     }));
   } catch {
     return byYear(fileProjects);
@@ -204,7 +207,7 @@ export async function getSite(): Promise<SiteContent> {
  */
 const redact = (p: Project): Project =>
   p.locked
-    ? { ...p, screenshots: [], facts: [], stats: [], entries: [], liveUrl: undefined, previewUrl: undefined, previewMobileUrl: undefined, docsUrl: undefined, designSystemUrl: undefined }
+    ? { ...p, screenshots: [], facts: [], stats: [], entries: [], testimonials: [], liveUrl: undefined, previewUrl: undefined, previewMobileUrl: undefined, docsUrl: undefined, designSystemUrl: undefined }
     : p;
 
 export async function getProjects(): Promise<Project[]> {
