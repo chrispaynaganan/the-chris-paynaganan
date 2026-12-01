@@ -36,14 +36,14 @@ export function Shell({ email, children }: { email: string; children: React.Reac
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex h-12 shrink-0 items-center justify-between px-4">
+      <header className="flex h-14 shrink-0 items-center justify-between px-4">
         <Link href="/studio/projects" className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-md bg-studio-primary text-xs font-semibold text-paper">CP</span>
-          <span className="font-semibold">Studio</span>
+          <span className="flex size-8 items-center justify-center rounded-full bg-studio-primary text-xs font-medium text-paper">CP</span>
+          <span className="font-medium">Studio</span>
           <span className="text-sm text-studio-muted">· Chris Paynaganan</span>
         </Link>
         <div className="flex items-center gap-2">
-          <a href="/" target="_blank" rel="noopener" className="flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition hover:bg-studio-hover">
+          <a href="/" target="_blank" rel="noopener" className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm transition hover:bg-studio-hover">
             View site <ArrowUpRight aria-hidden className="size-3.5" />
           </a>
           <div ref={menuRef} className="relative">
@@ -52,14 +52,14 @@ export function Shell({ email, children }: { email: string; children: React.Reac
               onClick={() => setMenu((m) => !m)}
               aria-expanded={menu}
               aria-label="Account"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-studio-purple text-sm font-medium text-paper"
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-studio-line bg-paper text-sm font-medium text-studio-text transition hover:bg-studio-hover"
             >
               C
             </button>
             {menu && (
-              <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-lg border border-studio-line-soft bg-paper p-2 shadow-float">
+              <div className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-studio-line-soft bg-paper p-2 shadow-float">
                 <p className="truncate px-2 py-1.5 text-sm text-studio-muted">{email}</p>
-                <button type="button" onClick={signOut} className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-sm transition hover:bg-studio-surface">
+                <button type="button" onClick={signOut} className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-full px-2 text-sm transition hover:bg-studio-surface">
                   <LogOut aria-hidden className="size-4" /> Log out
                 </button>
               </div>
@@ -68,7 +68,7 @@ export function Shell({ email, children }: { email: string; children: React.Reac
         </div>
       </header>
 
-      <div className="flex flex-1 gap-2 pr-2 pb-2">
+      <div className="flex flex-1 gap-2 pr-3 pb-3">
         <nav aria-label="Boards" className="hidden w-60 shrink-0 flex-col gap-1 px-2 pt-2 md:flex">
           <span className="px-3 pb-2 text-xs font-medium tracking-wide text-studio-muted uppercase">Workspace</span>
           {boards.map((b) => {
@@ -78,18 +78,18 @@ export function Shell({ email, children }: { email: string; children: React.Reac
                 key={b.href}
                 href={b.href}
                 aria-current={on ? "page" : undefined}
-                className={cn("flex h-9 items-center gap-2.5 rounded-md px-3 text-sm transition", on ? "bg-studio-selected font-medium text-studio-primary" : "hover:bg-studio-hover")}
+                className={cn("flex h-9 items-center gap-2.5 rounded-full px-3 text-sm transition", on ? "bg-studio-selected font-medium text-studio-primary" : "hover:bg-studio-hover")}
               >
                 <b.icon aria-hidden className="size-4" /> {b.label}
               </Link>
             );
           })}
         </nav>
-        <main className="min-w-0 flex-1 rounded-tl-lg rounded-tr-lg bg-paper md:rounded-lg">
+        <main className="min-w-0 flex-1 rounded-t-card bg-paper shadow-float md:rounded-card">
           {/* Phones: boards as tabs */}
           <nav aria-label="Boards" className="flex gap-1 overflow-x-auto border-b border-studio-line-soft px-3 pt-3 md:hidden">
             {boards.map((b) => (
-              <Link key={b.href} href={b.href} className={cn("shrink-0 rounded-md px-3 py-1.5 text-sm", pathname.startsWith(b.href) ? "bg-studio-selected text-studio-primary" : "")}>
+              <Link key={b.href} href={b.href} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm", pathname.startsWith(b.href) ? "bg-studio-selected text-studio-primary" : "")}>
                 {b.label}
               </Link>
             ))}

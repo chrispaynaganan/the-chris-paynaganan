@@ -34,16 +34,16 @@ export function LoginForm({ configured }: { configured: boolean }) {
     router.refresh();
   };
 
-  const field = "h-10 w-full rounded-md border border-studio-line bg-paper px-3 text-sm outline-none transition focus:border-studio-primary focus:ring-1 focus:ring-studio-primary";
+  const field = "h-10 w-full rounded-full border border-studio-line bg-paper px-4 text-sm outline-none transition focus:border-studio-primary focus:ring-1 focus:ring-studio-primary";
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {!configured && (
-        <p role="status" className="rounded-md bg-studio-selected px-3 py-2.5 text-sm">
+        <p role="status" className="rounded-2xl bg-studio-selected px-4 py-3 text-sm">
           Studio isn’t connected yet. Add the Supabase settings to <code>.env.local</code> and restart the dev server.
         </p>
       )}
       {error && (
-        <p role="alert" className="rounded-md bg-error-bg px-3 py-2.5 text-sm text-error">
+        <p role="alert" className="rounded-2xl bg-error-bg px-4 py-3 text-sm text-error">
           {error}
         </p>
       )}
@@ -55,7 +55,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
         <label htmlFor="s-password" className="text-sm">Password</label>
         <input id="s-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={field} />
       </div>
-      <button type="submit" disabled={busy} className="flex h-10 cursor-pointer items-center justify-center rounded-md bg-studio-primary text-sm font-medium text-paper transition hover:bg-studio-primary-hover disabled:opacity-60">
+      <button type="submit" disabled={busy} className="flex h-10 cursor-pointer items-center justify-center rounded-full bg-studio-primary text-sm font-medium text-paper transition hover:bg-studio-primary-hover disabled:opacity-60">
         {busy ? "Logging in…" : "Log in"}
       </button>
     </form>

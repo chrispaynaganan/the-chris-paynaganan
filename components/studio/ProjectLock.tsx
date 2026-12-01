@@ -55,7 +55,7 @@ export function ProjectLock({ slug, locked, onLockedChange, run }: { slug: strin
 
   return (
     <Section title="Password protection" hint="For NDA work. Visitors see the title and a password box; you see everything while signed in to Studio.">
-      <p className={cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm", locked && hasPassword ? "bg-studio-selected" : "bg-studio-surface")}>
+      <p className={cn("flex items-center gap-2 rounded-2xl px-4 py-3 text-sm", locked && hasPassword ? "bg-studio-selected" : "bg-studio-surface")}>
         <LockKeyhole aria-hidden className="size-4 shrink-0" /> {status}
       </p>
       <Toggle
@@ -88,13 +88,13 @@ export function ProjectLock({ slug, locked, onLockedChange, run }: { slug: strin
                 if (e.key === "Enter") void save();
               }}
               placeholder={hasPassword ? "New password" : "Password"}
-              className="h-9 w-full rounded-md border border-studio-line bg-paper pr-10 pl-3 text-sm outline-none transition hover:border-studio-muted focus:border-studio-primary focus:ring-1 focus:ring-studio-primary"
+              className="h-9 w-full rounded-full border border-studio-line bg-paper pr-10 pl-4 text-sm outline-none transition hover:border-studio-muted focus:border-studio-primary focus:ring-1 focus:ring-studio-primary"
             />
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
               aria-label={show ? "Hide password" : "Show password"}
-              className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-studio-muted hover:text-studio-text"
+              className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-studio-muted hover:text-studio-text"
             >
               {show ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
             </button>
@@ -103,7 +103,7 @@ export function ProjectLock({ slug, locked, onLockedChange, run }: { slug: strin
             type="button"
             onClick={() => void save()}
             disabled={!draft.trim()}
-            className="h-9 shrink-0 cursor-pointer rounded-md bg-studio-primary px-3 text-sm font-medium text-paper transition hover:bg-studio-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-9 shrink-0 cursor-pointer rounded-full bg-studio-primary px-3 text-sm font-medium text-paper transition hover:bg-studio-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save password
           </button>

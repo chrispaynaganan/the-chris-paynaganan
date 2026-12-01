@@ -155,7 +155,7 @@ export function InquiriesBoard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <a
                 href={`mailto:${open.email}?subject=${encodeURIComponent(open.source === "project" ? `Re: your ${open.bundle_tier ?? "project"} inquiry` : `Re: ${open.reason ?? "your message"}`)}`}
-                className="flex h-8 items-center gap-1.5 rounded-md bg-studio-primary px-3 text-sm font-medium text-paper transition hover:bg-studio-primary-hover"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-studio-primary px-3 text-sm font-medium text-paper transition hover:bg-studio-primary-hover"
               >
                 <Mail aria-hidden className="size-4" /> Reply by email
               </a>

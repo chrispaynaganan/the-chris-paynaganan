@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ExternalLink, FileText, ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, FileText, ImagePlus, Loader2, Trash2, Upload } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { studioClient } from "@/lib/supabase/browser";
 
-const control = "w-full rounded-md border border-studio-line bg-paper px-3 text-sm outline-none transition hover:border-studio-muted focus:border-studio-primary focus:ring-1 focus:ring-studio-primary";
+const control = "w-full rounded-full border border-studio-line bg-paper px-4 text-sm outline-none transition hover:border-studio-muted focus:border-studio-primary focus:ring-1 focus:ring-studio-primary";
 
 /** Keeps a local draft and resets it when the saved value changes underneath (another field saved). */
 function useDraft<T>(value: T) {
@@ -57,7 +57,7 @@ export function TextField({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm text-studio-muted">{label}</label>
       {multiline ? (
-        <textarea id={id} rows={rows} value={draft} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} onBlur={commit} className={cn(control, "resize-y py-2")} />
+        <textarea id={id} rows={rows} value={draft} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} onBlur={commit} className={cn(control, "resize-y rounded-3xl px-4 py-3")} />
       ) : (
         <input id={id} type={type} value={draft} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} className={cn(control, "h-9")} />
       )}
@@ -92,11 +92,14 @@ export function SelectField({ label, value, options, onChange }: { label: string
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm text-studio-muted">{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn(control, "h-9")}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
+      <div className="relative">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn(control, "h-9 cursor-pointer appearance-none pr-10")}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-studio-muted" />
+      </div>
     </div>
   );
 }
@@ -172,7 +175,7 @@ export function Repeater({
     <div className="flex flex-col gap-3">
       <span className="text-sm text-studio-muted">{label}</span>
       {list.map((it, i) => (
-        <div key={i} className="flex flex-col gap-3 rounded-lg border border-studio-line-soft bg-studio-surface p-3">
+        <div key={i} className="flex flex-col gap-3 rounded-2xl border border-studio-line-soft bg-studio-surface p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium">{itemTitle ? itemTitle(it, i) : `${i + 1}`}</span>
             <div className="flex gap-1">
@@ -186,7 +189,7 @@ export function Repeater({
           ))}
         </div>
       ))}
-      <button type="button" onClick={() => onCommit([...list, { ...blank }])} className="h-8 cursor-pointer self-start rounded-md border border-dashed border-studio-line px-3 text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary">
+      <button type="button" onClick={() => onCommit([...list, { ...blank }])} className="h-8 cursor-pointer self-start rounded-full border border-dashed border-studio-line px-3 text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary">
         + {addLabel}
       </button>
     </div>
@@ -195,7 +198,7 @@ export function Repeater({
 
 function IconBtn({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="flex size-7 cursor-pointer items-center justify-center rounded-md text-studio-muted transition hover:bg-paper hover:text-studio-text disabled:cursor-not-allowed disabled:opacity-30">
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="flex size-7 cursor-pointer items-center justify-center rounded-full text-studio-muted transition hover:bg-paper hover:text-studio-text disabled:cursor-not-allowed disabled:opacity-30">
       {children}
     </button>
   );
@@ -264,14 +267,14 @@ export function ImagesField({
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {list.map((it, i) => (
-          <div key={i} className="flex flex-col gap-2 rounded-lg border border-studio-line-soft p-2">
+          <div key={i} className="flex flex-col gap-2 rounded-2xl border border-studio-line-soft p-2">
             <button
               type="button"
               onClick={() => {
                 setTarget(i);
                 input.current?.click();
               }}
-              className="relative flex aspect-4/3 cursor-pointer items-center justify-center overflow-hidden rounded-md bg-studio-surface text-xs text-studio-muted transition hover:ring-2 hover:ring-studio-primary"
+              className="relative flex aspect-4/3 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-studio-surface text-xs text-studio-muted transition hover:ring-2 hover:ring-studio-primary"
               aria-label={it.src ? `Replace the ${it.label} image` : `Upload an image for ${it.label}`}
             >
               {it.src ? <Image src={it.src} alt="" fill sizes="200px" className="object-cover" /> : <span className="flex flex-col items-center gap-1"><ImagePlus aria-hidden className="size-5" /> Upload</span>}
@@ -291,7 +294,7 @@ export function ImagesField({
             setTarget(null);
             input.current?.click();
           }}
-          className="flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-studio-line text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary"
+          className="flex aspect-4/3 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-studio-line text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary"
         >
           {busy ? <Loader2 aria-hidden className="size-5 animate-spin" /> : <ImagePlus aria-hidden className="size-5" />}
           {busy ? "Uploading…" : "Add screenshot"}
@@ -308,11 +311,11 @@ export function DeleteButton({ label, onConfirm }: { label: string; onConfirm: (
   return armed ? (
     <div className="flex items-center gap-2">
       <span className="text-sm">Delete for good?</span>
-      <button type="button" onClick={onConfirm} className="h-8 cursor-pointer rounded-md bg-studio-red px-3 text-sm font-medium text-paper">Delete</button>
-      <button type="button" onClick={() => setArmed(false)} className="h-8 cursor-pointer rounded-md px-3 text-sm hover:bg-studio-surface">Cancel</button>
+      <button type="button" onClick={onConfirm} className="h-8 cursor-pointer rounded-full bg-studio-red px-3 text-sm font-medium text-paper">Delete</button>
+      <button type="button" onClick={() => setArmed(false)} className="h-8 cursor-pointer rounded-full px-3 text-sm hover:bg-studio-surface">Cancel</button>
     </div>
   ) : (
-    <button type="button" onClick={() => setArmed(true)} className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm text-studio-red transition hover:bg-error-bg">
+    <button type="button" onClick={() => setArmed(true)} className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm text-studio-red transition hover:bg-error-bg">
       <Trash2 aria-hidden className="size-4" /> {label}
     </button>
   );
@@ -385,10 +388,10 @@ export function PdfField({
       {uploaded ? (
         <div className="flex flex-col gap-1.5">
           <span className="text-sm text-studio-muted">{label}</span>
-          <div className="flex items-center gap-3 rounded-md border border-studio-line bg-paper px-3 py-2">
+          <div className="flex items-center gap-3 rounded-full border border-studio-line bg-paper px-3 py-2">
             <FileText aria-hidden className="size-5 shrink-0 text-studio-red" />
             <span className="min-w-0 flex-1 truncate text-sm">{value.split("/").pop()}</span>
-            <a href={value} target="_blank" rel="noopener" aria-label={`Open ${label}`} className="flex size-7 items-center justify-center rounded text-studio-muted hover:bg-studio-hover hover:text-studio-text">
+            <a href={value} target="_blank" rel="noopener" aria-label={`Open ${label}`} className="flex size-7 items-center justify-center rounded-full text-studio-muted hover:bg-studio-hover hover:text-studio-text">
               <ExternalLink aria-hidden className="size-4" />
             </a>
             <IconBtn label={`Remove ${label}`} onClick={() => onCommit("")}>
@@ -403,7 +406,7 @@ export function PdfField({
         type="button"
         disabled={busy}
         onClick={() => input.current?.click()}
-        className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-studio-line text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary disabled:cursor-wait"
+        className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-studio-line text-sm text-studio-muted transition hover:border-studio-primary hover:text-studio-primary disabled:cursor-wait"
       >
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />}
         {busy ? "Uploading…" : uploaded ? "Replace PDF" : "Upload PDF"}
