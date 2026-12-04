@@ -94,6 +94,7 @@ const loadSite = cache(async (): Promise<SiteContent> => {
     socials: group(items, "site", "socials").map((i) => ({ label: i.title, url: str(i.data.url) })).filter((x) => nonEmpty(x.url)),
     heroLine: str(p.heroLine, fileSite.heroLine),
     hostTeaser: str(p.hostTeaser, fileSite.hostTeaser),
+    home: { ...fileSite.home, ...((p.home as SiteContent["home"]) ?? {}) },
     story: group(items, "site", "story").map((i) => str(i.data.body)).filter(nonEmpty),
     karinderya: str(group(items, "site", "karinderya")[0]?.data.body, fileSite.karinderya),
     interests: group(items, "site", "interests").map((i) => i.title),

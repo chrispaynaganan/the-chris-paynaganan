@@ -5,7 +5,7 @@ import { getProjects, getSite } from "@/lib/content";
 // Full-width footer, laid out in columns like a travel site's.
 export async function Footer() {
   const [site, projects] = await Promise.all([getSite(), getProjects()]);
-  const linkClass = "text-sm text-ink hover:underline hover:underline-offset-4";
+  const linkClass = "text-sm text-ink underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-ink";
 
   const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
     { title: "Projects", links: projects.map((p) => ({ label: p.name, href: `/projects/${p.slug}` })) },
@@ -13,7 +13,6 @@ export async function Footer() {
       title: "Chris",
       links: [
         { label: "About me", href: "/about" },
-        { label: "Niches I’ve explored", href: "/#niches" },
         { label: "Gallery", href: "/gallery" },
         ...(site.resumeUrl ? [{ label: "Résumé", href: site.resumeUrl, external: true }] : []),
         { label: "Book a virtual coffee", href: site.calendlyUrl, external: true },
@@ -64,16 +63,17 @@ export async function Footer() {
             </div>
           ))}
           <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <h2 className="text-sm font-medium">{site.enterprise.label}</h2>
+            <h2 className="text-sm font-medium">My stationery shop</h2>
             <a
               href={site.enterprise.url}
               target="_blank"
               rel="noopener"
-              className="group flex flex-col gap-2 rounded-card border border-line-strong bg-paper p-4 transition hover:border-ink hover:shadow-float"
+              className="group flex flex-col gap-2 rounded-card border border-line-strong bg-paper p-4 transition duration-150 hover:border-ink hover:shadow-float"
             >
               <span className="flex items-center justify-between text-base font-medium">
                 Oh, Yvi!
-                <ArrowUpRight aria-hidden className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+                <ArrowUpRight aria-hidden className="size-4 transition-transform duration-200 ease-in-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
               <span className="text-sm text-muted">Papered goodness. Stationery made in Lipa, Batangas.</span>
             </a>
@@ -82,15 +82,11 @@ export async function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line-strong pt-6 text-caption text-muted md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>© {new Date().getFullYear()} Chris Paynaganan</span>
+            <span>© {new Date().getFullYear()} Chris Enterprise</span>
             <span aria-hidden>·</span>
-            <Link href="/privacy-policy" className="hover:underline hover:underline-offset-4">Privacy</Link>
+            <Link href="/privacy-policy" className="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current">Privacy</Link>
             <span aria-hidden>·</span>
-            <Link href="/terms-and-conditions" className="hover:underline hover:underline-offset-4">Terms</Link>
-            <span aria-hidden>·</span>
-            <a href={site.enterprise.url} target="_blank" rel="noopener" className="hover:underline hover:underline-offset-4">
-              {site.enterprise.label}
-            </a>
+            <Link href="/terms-and-conditions" className="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current">Terms</Link>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <span>{site.location}</span>

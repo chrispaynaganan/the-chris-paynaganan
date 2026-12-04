@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Switch } from "glisse";
 import { Search, X } from "lucide-react";
@@ -13,7 +12,27 @@ import { SearchSuggestions } from "./SearchSuggestions";
 import { categoryIcons } from "./categoryIcons";
 import { ProjectCard } from "./ProjectCard";
 
-const ease = [0.2, 0.7, 0.2, 1] as const;
+const ease = [0.2, 0.8, 0.2, 1] as const;
+
+// How many cards sit in a row, so cards in the same row stagger left to right as the row scrolls in.
+// Matches the grid: 1 column, sm 2, lg 3, xl 4.
+const columnQueries = [
+  ["(min-width: 80rem)", 4],
+  ["(min-width: 64rem)", 3],
+  ["(min-width: 40rem)", 2],
+] as const;
+function subscribeColumns(onChange: () => void) {
+  const lists = columnQueries.map(([q]) => window.matchMedia(q));
+  lists.forEach((l) => l.addEventListener("change", onChange));
+  return () => lists.forEach((l) => l.removeEventListener("change", onChange));
+}
+function useColumns() {
+  return useSyncExternalStore(
+    subscribeColumns,
+    () => columnQueries.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 1,
+    () => 1,
+  );
+}
 
 export function ProjectExplorer({
   projects,
@@ -30,6 +49,9 @@ export function ProjectExplorer({
   const wrapRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const cols = useColumns();
+  // Cards that have already risen in: they don't rise again after a filter brings them back
+  const [revealed] = useState(() => new Set<string>());
   const q = query.trim().toLowerCase();
 
   // When the big pill scrolls under the header, the compact one slides into the header
@@ -69,7 +91,6 @@ export function ProjectExplorer({
       }),
     [projects, cat, q, liveOnly, niche],
   );
-  const showBiz = cat === "all" && !q && !liveOnly && !niche;
 
   return (
     <div className="flex flex-col gap-8">
@@ -77,15 +98,24 @@ export function ProjectExplorer({
         <div ref={wrapRef} className="relative z-20 w-full max-w-3xl">
           <motion.div
             ref={pillRef}
-            initial={reduce ? false : { opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.5, ease }}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease }}
             className={cn(
-              "group/pill flex w-full items-center rounded-full border py-2 pr-2 pl-6 transition duration-300",
+              "group/pill flex w-full items-center rounded-full border py-2 pr-2 transition duration-200",
               open ? "border-transparent bg-surface shadow-float" : "border-line-strong bg-paper shadow-float hover:shadow-float",
             )}
           >
-            <div className="flex min-w-0 flex-1 flex-col pr-4">
+            {/* The focused segment rises out of the grey bar on a white background, like Airbnb's */}
+            <div className="relative -my-2 flex min-w-0 flex-1 items-center self-stretch py-2 pr-2 pl-6">
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute inset-0 rounded-full bg-paper shadow-float transition-opacity duration-200 ease-in-out",
+                  open ? "opacity-100" : "opacity-0",
+                )}
+              />
+              <div className="relative flex min-w-0 flex-1 flex-col pr-2">
               <label htmlFor="project-search" className="text-xs font-medium">
                 Search the diary
               </label>
@@ -110,7 +140,7 @@ export function ProjectExplorer({
                 placeholder="Project, industry or platform"
                 className="min-w-0 bg-transparent pt-0.5 text-sm outline-none placeholder:text-muted"
               />
-            </div>
+              </div>
             <AnimatePresence>
               {query && (
                 <motion.button
@@ -120,12 +150,13 @@ export function ProjectExplorer({
                   initial={{ opacity: 0, scale: 0.6 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.6 }}
-                  className="mr-2 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-placeholder transition hover:bg-placeholder-alt"
+                  className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-placeholder transition hover:bg-placeholder-alt"
                 >
                   <X aria-hidden className="size-3.5 stroke-3" />
                 </motion.button>
               )}
             </AnimatePresence>
+            </div>
             <div className="hidden flex-col border-l border-line px-4 md:flex">
               <span className="text-xs font-medium">Role</span>
               <span className="text-sm text-muted">Product designer</span>
@@ -138,7 +169,7 @@ export function ProjectExplorer({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Show results"
-              className="flex h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-3.5 text-sm font-medium text-paper transition-all duration-300 group-focus-within/pill:px-5"
+              className="ml-2 flex h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-3.5 text-sm font-medium text-paper transition-all duration-200 ease-in-out group-focus-within/pill:px-5 hover:scale-105"
             >
               <Search aria-hidden className="size-4.5 stroke-3" />
               <span className="hidden group-focus-within/pill:inline">Search</span>
@@ -174,7 +205,7 @@ export function ProjectExplorer({
                   {Icon && (
                     <motion.span
                       key={on ? "on" : "off"}
-                      className="flex transition-transform duration-300 group-hover/cat:-translate-y-0.5"
+                      className="flex transition-transform duration-200 ease-in-out group-hover/cat:-translate-y-0.5"
                       initial={false}
                       animate={on && !reduce ? { scale: [1, 1.22, 1], rotate: [0, -10, 0] } : { scale: 1, rotate: 0 }}
                       transition={{ duration: 0.5, ease }}
@@ -187,7 +218,7 @@ export function ProjectExplorer({
                     <motion.span
                       layoutId="category-underline"
                       className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-ink"
-                      transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                      transition={{ duration: 0.25, ease }}
                     />
                   )}
                 </button>
@@ -220,41 +251,27 @@ export function ProjectExplorer({
       <motion.div id="results" layout className="grid scroll-mt-20 grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p, i) => (
+            // Filtering: a short crossfade, and cards that stay slide smoothly into their new spots
             <motion.div
               key={p.slug}
               layout
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.35, ease }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease, layout: { duration: 0.3, ease } }}
             >
-              <ProjectCard project={p} index={i} />
+              {/* First time on screen: rises 16px, staggered 60ms across each row */}
+              <motion.div
+                initial={reduce || revealed.has(p.slug) ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, ease, delay: (i % cols) * 0.06 }}
+                onAnimationComplete={() => revealed.add(p.slug)}
+              >
+                <ProjectCard project={p} index={i} />
+              </motion.div>
             </motion.div>
           ))}
-          {showBiz && (
-            <motion.div
-              key="business"
-              layout
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.35, ease }}
-            >
-              <Link href="/business" className="group flex animate-fade-up flex-col" style={{ animationDelay: `${shown.length * 70}ms` }}>
-                <div className="relative flex aspect-20/19 flex-col justify-between overflow-hidden rounded-card bg-ink p-6 text-paper">
-                  <span className="self-start rounded border border-paper px-2 py-1 text-xs font-medium tracking-widest uppercase">Chris for Business</span>
-                  <span className="text-2xl font-semibold tracking-tight transition duration-500 ease-soft group-hover:-translate-y-1">
-                    I build websites that make you money.
-                  </span>
-                  <span aria-hidden className="absolute -right-10 -bottom-10 size-40 rounded-full border border-paper/20 transition duration-700 ease-soft group-hover:scale-150" />
-                </div>
-                <span className="flex flex-col gap-0.5 pt-3">
-                  <span className="font-medium">For clients</span>
-                  <span className="text-muted">Bundles from $990 · design + build</span>
-                </span>
-              </Link>
-            </motion.div>
-          )}
         </AnimatePresence>
       </motion.div>
 

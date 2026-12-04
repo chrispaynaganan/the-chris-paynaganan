@@ -22,7 +22,7 @@ const tabs = [
   { href: "/gallery", label: "Gallery", match: (p: string) => p.startsWith("/gallery") },
 ];
 
-const ease = [0.2, 0.7, 0.2, 1] as const;
+const ease = [0.2, 0.8, 0.2, 1] as const;
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false);
@@ -33,6 +33,28 @@ function useScrolled() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return scrolled;
+}
+
+/**
+ * True once the page has scrolled past the hero (the element with id="hero"), so the header can
+ * tighten up. Pages without a hero use any scroll at all.
+ */
+function usePastHero(pathname: string) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      const hero = document.getElementById("hero");
+      setPast(hero ? hero.getBoundingClientRect().bottom <= 56 : window.scrollY > 4);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, [pathname]);
+  return past;
 }
 
 /**
@@ -67,7 +89,6 @@ function SiteMenu({ linkedIn, calendly, enterpriseUrl, resumeUrl }: { linkedIn: 
       icon={<MenuIcon aria-hidden className="size-4.5" />}
       items={[
         { label: "About me", onSelect: () => router.push("/about") },
-        { label: "Niches I’ve explored", onSelect: () => router.push("/#niches") },
         { label: "Gallery", onSelect: () => router.push("/gallery") },
         "separator",
         { label: "Contact", onSelect: () => router.push("/contact") },
@@ -77,7 +98,7 @@ function SiteMenu({ linkedIn, calendly, enterpriseUrl, resumeUrl }: { linkedIn: 
         "separator",
         { label: "Chris for Business", onSelect: () => router.push("/business") },
         "separator",
-        { label: "Chris Enterprise", onSelect: () => open(enterpriseUrl) },
+        { label: "My stationery shop", onSelect: () => open(enterpriseUrl) },
       ]}
     />
   );
@@ -98,6 +119,8 @@ export function Header({
 }) {
   const pathname = useSitePath();
   const scrolled = useScrolled();
+  const compact = usePastHero(pathname);
+  const [hoverTab, setHoverTab] = useState<string | null>(null);
   const { docked, query, setQuery, expanded, setExpanded, showResults } = useSearchDock();
   const isBusiness = pathname.startsWith("/business");
   const showDock = pathname === "/" && docked;
@@ -172,7 +195,20 @@ export function Header({
       className="sticky top-0 z-30"
     >
       <NavBlur on={scrolled} tint="color-mix(in srgb, var(--color-paper) 92%, transparent)" />
-      <div className="mx-auto grid max-w-site grid-cols-2 items-center gap-4 px-gutter py-2 md:grid-cols-3">
+      {/* Past the hero: a soft shadow fades in and the bar tightens a little */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-10 shadow-float transition-opacity duration-200 ease-in-out",
+          compact ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <div
+        className={cn(
+          "mx-auto grid max-w-site grid-cols-2 items-center gap-4 px-gutter transition-all duration-200 ease-in-out md:grid-cols-3",
+          compact ? "py-1" : "py-2",
+        )}
+      >
         <Logo photoUrl={photoUrl} />
 
         <div className="relative hidden min-h-10 items-center justify-center md:flex">
@@ -235,6 +271,7 @@ export function Header({
               <motion.nav
                 key="tabs"
                 aria-label="Sections"
+                onMouseLeave={() => setHoverTab(null)}
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -243,10 +280,16 @@ export function Header({
               >
                 {tabs.map((t) => {
                   const on = t.match(pathname);
+                  // The underline follows the pointer between tabs, then slides back to the current one
+                  const activeHref = tabs.find((x) => x.match(pathname))?.href ?? null;
+                  const lined = (hoverTab ?? activeHref) === t.href;
                   return (
                     <Link
                       key={t.href}
                       href={t.href}
+                      onMouseEnter={() => setHoverTab(t.href)}
+                      onFocus={() => setHoverTab(t.href)}
+                      onBlur={() => setHoverTab(null)}
                       aria-current={on ? "page" : undefined}
                       className={cn(
                         "relative inline-flex h-10 items-center px-4 text-sm font-medium transition-colors",
@@ -254,8 +297,8 @@ export function Header({
                       )}
                     >
                       {t.label}
-                      {on && (
-                        <motion.span layoutId="nav-underline" className="absolute inset-x-4 -bottom-1 h-0.5 rounded-full bg-ink" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+                      {lined && (
+                        <motion.span layoutId="nav-underline" className="absolute inset-x-4 -bottom-1 h-0.5 rounded-full bg-ink" transition={{ duration: 0.25, ease }} />
                       )}
                     </Link>
                   );

@@ -50,7 +50,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           <div className="relative h-full overflow-hidden">
             {project.locked && (
               // Under NDA: a heavily blurred, darkened cover (a pre-blurred file, so nothing readable is public)
-              <div className="relative flex h-full flex-col items-center justify-center gap-3 overflow-hidden bg-ink-soft transition-transform duration-700 ease-soft group-hover:scale-103">
+              <div className="relative flex h-full flex-col items-center justify-center gap-3 overflow-hidden bg-ink-soft transition-transform duration-300 ease-in-out group-hover:scale-103">
                 <img
                   src={`/projects/${project.slug}/locked-cover.webp`}
                   alt=""
@@ -60,12 +60,12 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                 />
                 <span aria-hidden className="absolute inset-0 bg-ink/40" />
                 <span className="relative flex size-12 items-center justify-center rounded-full bg-paper text-ink shadow-float">
-                  <LockKeyhole aria-hidden className="size-5" />
+                  <LockKeyhole aria-hidden className="size-5 group-hover:animate-wiggle motion-reduce:animate-none" />
                 </span>
                 <span className="relative text-sm font-medium text-paper">Under NDA · password protected</span>
               </div>
             )}
-            <div className="relative h-full transition-transform duration-700 ease-soft group-hover:scale-103">
+            <div className="relative h-full transition-transform duration-300 ease-in-out group-hover:scale-103">
               {project.screenshots.map((s, i) => (
                 <Shot
                   key={s.label}
@@ -116,7 +116,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               {project.screenshots.map((s, i) => (
                 <span
                   key={s.label}
-                  className={cn("h-1.5 rounded-full transition-all duration-500 ease-soft", i === slide ? "w-4 bg-ink" : "w-1.5 bg-ink/25")}
+                  className={cn("h-1.5 rounded-full transition-all duration-200 ease-brand", i === slide ? "w-4 bg-ink" : "w-1.5 bg-ink/25")}
                 />
               ))}
             </div>

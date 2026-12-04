@@ -8,7 +8,7 @@ import { animate, useInView, useReducedMotion } from "motion/react";
  * The real number is rendered first (no JS, screen readers and reduced motion all get it),
  * and the animation writes straight to the DOM so React doesn't re-render every frame.
  */
-export function CountUp({ value }: { value: string }) {
+export function CountUp({ value, duration = 1.1 }: { value: string; duration?: number }) {
   const match = value.match(/^(\d+)(.*)$/);
   const target = match ? Number(match[1]) : null;
   const suffix = match ? match[2] : "";
@@ -25,8 +25,8 @@ export function CountUp({ value }: { value: string }) {
     const el = numRef.current;
     if (!inView || reduce || target === null || !el) return;
     const controls = animate(0, target, {
-      duration: 1.1,
-      ease: [0.2, 0.7, 0.2, 1],
+      duration,
+      ease: [0.2, 0.8, 0.2, 1],
       onUpdate: (v) => {
         el.textContent = String(Math.round(v));
       },
@@ -35,7 +35,7 @@ export function CountUp({ value }: { value: string }) {
       controls.stop();
       el.textContent = String(target);
     };
-  }, [inView, reduce, target]);
+  }, [inView, reduce, target, duration]);
 
   if (target === null) return <span>{value}</span>;
   return (

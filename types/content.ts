@@ -157,6 +157,11 @@ export interface SiteContent {
   socials: { label: string; url: string }[];
   heroLine: string;
   hostTeaser: string;
+  /**
+   * Home page figures that only you can fill in. Anything left empty is simply not shown.
+   * availableFrom: like "January 2027" · clients / teams: counts for the reviews stats line.
+   */
+  home?: { availableFrom?: string; clients?: number; teams?: number };
   story: string[];
   karinderya: string;
   interests: string[];

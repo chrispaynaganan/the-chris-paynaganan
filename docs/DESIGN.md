@@ -14,7 +14,7 @@ Tokens live in `app/globals.css`. Buttons live in `components/ui/button.ts`.
 | Color | Black `#000` on white `#fff`. Color only for status: green ok `#14632f`, blue info `#1d3f99`, yellow warning `#7a4a03`, red error `#b42318`. Greys only for lines, muted text and placeholders. |
 | Voice | Project write-ups read like diary entries, first person ("Dear diary, March 2026…"). Each project shows only the gist of each stage: Overview, Context & challenge, Approach, Outcome, Reflection. |
 | Content | Everything comes from `lib/content.ts` (files in `/content`, later the CMS). No invented stats, quotes or claims. |
-| Name | The site is only ever "Chris Paynaganan". Business section: "Chris for Business". Footer link "Chris Enterprise" → ohyvi.com. |
+| Name | The site is only ever "Chris Paynaganan". Business section: "Chris for Business". "Chris Enterprise" appears only in the footer's © line, as the company name; the footer shop card is "My stationery shop" → ohyvi.com. |
 | Line height | `normal` everywhere (Figma's Auto). |
 | Buttons | 40px tall. Primary = filled black, secondary = black outline, tertiary = underlined text. On black: inverted. |
 | Header | 56px. |
