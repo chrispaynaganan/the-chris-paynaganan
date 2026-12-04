@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { categories } from "@/lib/categories";
-import { categoryIcons } from "./categoryIcons";
 import { useSearchDock } from "./SearchDock";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
@@ -48,7 +47,6 @@ export function SearchSuggestions({ id, onDone }: { id: string; onDone: () => vo
               <BadgeCheck aria-hidden className="size-4 text-ok" /> Live projects
             </motion.button>
             {cats.map((c, i) => {
-              const Icon = categoryIcons[c.id];
               return (
                 <motion.button
                   key={c.id}
@@ -63,7 +61,8 @@ export function SearchSuggestions({ id, onDone }: { id: string; onDone: () => vo
                   }}
                   className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3.5 text-sm transition hover:border-ink"
                 >
-                  {Icon && <Icon aria-hidden className="size-4" />} {c.label}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a 20px illustration */}
+                  <img src={c.image} alt="" aria-hidden className="size-5 object-contain" /> {c.label}
                 </motion.button>
               );
             })}

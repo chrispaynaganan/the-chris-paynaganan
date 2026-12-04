@@ -6,7 +6,6 @@ import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, LockKeyhole, Share } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Project } from "@/types/content";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Shot } from "@/components/project/Shot";
 import { ShareDialog } from "@/components/project/ShareDialog";
 
@@ -44,7 +43,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
 
   return (
     <article className="group relative flex flex-col" data-index={index} onMouseEnter={startPreview} onMouseLeave={stopPreview}>
-      <div className="relative aspect-20/19 overflow-hidden rounded-card bg-placeholder">
+      <div className="relative aspect-square overflow-hidden rounded-panel bg-placeholder">
         {/* Same name as the hero on the project page, so this thumbnail morphs into it */}
         <ViewTransition name={`shot-${project.slug}`} share="morph" default="none">
           <div className="relative h-full overflow-hidden">
@@ -59,10 +58,10 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                   className="absolute inset-0 size-full scale-110 object-cover"
                 />
                 <span aria-hidden className="absolute inset-0 bg-ink/40" />
-                <span className="relative flex size-12 items-center justify-center rounded-full bg-paper text-ink shadow-float">
+                <span className="relative flex size-11 items-center justify-center rounded-full bg-paper text-ink shadow-pill">
                   <LockKeyhole aria-hidden className="size-5 group-hover:animate-wiggle motion-reduce:animate-none" />
                 </span>
-                <span className="relative text-sm font-medium text-paper">Under NDA · password protected</span>
+                <span className="sr-only">Under NDA, password protected</span>
               </div>
             )}
             <div className="relative h-full transition-transform duration-300 ease-in-out group-hover:scale-103">
@@ -82,16 +81,15 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           </div>
         </ViewTransition>
         <Link href={href} transitionTypes={["nav-forward"]} className="absolute inset-0" tabIndex={-1} aria-hidden />
-        <StatusBadge status={project.status} className="absolute top-3 left-3" />
         {/* Share, where a travel site puts its heart: one tap to pass the project on */}
         <button
           type="button"
           onClick={() => setSharing(true)}
           aria-label={`Share ${project.name}`}
-          className="group/share absolute top-2 right-2 flex size-11 cursor-pointer items-center justify-center"
+          className="group/share absolute top-2.5 right-2.5 flex size-11 cursor-pointer items-center justify-center"
         >
-          <span className="flex size-8 items-center justify-center rounded-full bg-paper/90 shadow-float transition group-hover/share:scale-106 group-hover/share:bg-paper group-active/share:scale-94">
-            <Share aria-hidden className="size-4" />
+          <span className="flex size-11 items-center justify-center rounded-full bg-paper shadow-pill transition duration-200 ease-in-out group-hover/share:scale-106 group-active/share:scale-94">
+            <Share aria-hidden className="size-5" />
           </span>
         </button>
         {count > 1 && (
@@ -100,36 +98,36 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous screenshot"
-              className="absolute top-1/2 left-2.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-paper opacity-0 shadow-float transition group-hover:opacity-100 hover:scale-106 focus-visible:opacity-100"
+              className="absolute top-1/2 left-2.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-paper shadow-pill transition duration-200 ease-in-out hover:scale-106"
             >
-              <ChevronLeft aria-hidden className="size-4" />
+              <ChevronLeft aria-hidden className="size-5" />
             </button>
             <button
               type="button"
               onClick={() => go(1)}
               aria-label="Next screenshot"
-              className="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-paper opacity-0 shadow-float transition group-hover:opacity-100 hover:scale-106 focus-visible:opacity-100"
+              className="absolute top-1/2 right-2.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-paper shadow-pill transition duration-200 ease-in-out hover:scale-106"
             >
-              <ChevronRight aria-hidden className="size-4" />
+              <ChevronRight aria-hidden className="size-5" />
             </button>
-            <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5">
+            <div className="pointer-events-none absolute inset-x-0 bottom-3.5 flex justify-center gap-1">
               {project.screenshots.map((s, i) => (
                 <span
                   key={s.label}
-                  className={cn("h-1.5 rounded-full transition-all duration-200 ease-brand", i === slide ? "w-4 bg-ink" : "w-1.5 bg-ink/25")}
+                  className={cn("h-2 rounded-full transition-all duration-200 ease-brand", i === slide ? "w-3.5 bg-ink" : "w-2 bg-paper/60")}
                 />
               ))}
             </div>
           </>
         )}
       </div>
-      <Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col gap-0.5 pt-3">
-        <span className="flex justify-between gap-2">
-          <span className="font-medium decoration-transparent underline-offset-4 transition group-hover:underline group-hover:decoration-ink">{project.name}</span>
-          <span className="text-sm">{project.years}</span>
+      <Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col gap-1 px-2.5 pt-4">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-lg font-medium decoration-transparent underline-offset-4 transition group-hover:underline group-hover:decoration-ink">{project.name}</span>
+          <span className="shrink-0 text-sm">{project.years}</span>
         </span>
-        <span className="text-muted">{project.kind}</span>
-        <span className="text-muted">{project.roleShort}</span>
+        <span className="text-sm text-body">{project.kind}</span>
+        <span className="text-sm text-muted italic">{project.roleShort}</span>
       </Link>
       <ShareDialog
         open={sharing}

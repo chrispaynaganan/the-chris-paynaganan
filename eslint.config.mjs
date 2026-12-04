@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     // Their WebGL helper named `use` and render-time settings refs trip the React Compiler rules
     // but work as intended (this app doesn't enable the React Compiler).
     "components/reactbits/**",
+    // Shader modules exported from Figma, kept verbatim as authored.
+    "lib/custom-effects/**",
   ]),
 ]);
 

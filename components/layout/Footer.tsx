@@ -86,7 +86,7 @@ export async function Footer() {
           <FooterAvailability site={site} />
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 border-t border-line-strong pt-4 md:flex-row md:items-center md:justify-between">
+        <div className="mt-4 flex flex-col gap-2 border-t border-divider pt-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>
               Copyright © {new Date().getFullYear()} Chris Paynaganan · Chris Enterprise. All rights reserved.

@@ -22,6 +22,19 @@
   --color-placeholder: #f2f2f2;
   --color-placeholder-alt: #ebebeb;
 
+  /* From the Figma home page (Portfolio, Dec 2026): one green accent for "clients" and the
+     business call to action, plus the greys and lines its cards use. */
+  --color-accent: #41dc3b;
+  --color-mint: #91f6aa;
+  --color-mint-text: #c6ffc4;
+  --color-chip-on: #058a00;
+  --color-chip-track: #f5f5f5;
+  --color-card-line: #e0e0e0;
+  --color-host-line: #d3d3d3;
+  --color-host-text: #767676;
+  --color-on-dark-muted: #b8b8b8;
+  --color-divider: #8e8e8e;
+
   --color-ok: #14632f;
   --color-ok-bg: #e6f4ea;
   --color-info: #1d3f99;
@@ -77,12 +90,16 @@
      One container everywhere: up to 1512px wide, with side margins of 80px at a
      1512px window, shrinking with the window (5.29vw), never under 24px on phones. */
   --container-site: 94.5rem; /* 1512px */
-  --spacing-gutter: clamp(1.5rem, 5.291vw, 5rem);
+  /* 60px at a 1512px window (the Figma home page), never under 24px on phones */
+  --spacing-gutter: clamp(1.5rem, 3.968vw, 3.75rem);
 
   /* ===== Shadow =====
      One elevation tier only (as Airbnb does): cards on hover, the search bar,
      menus, dialogs and toasts all float the same way. Everything else is flat. */
   --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.1);
+  /* Selected filter chip, and the pill buttons on the business panel */
+  --shadow-chip: 0 5px 10px rgb(0 0 0 / 0.08);
+  --shadow-pill: 0 6px 11px rgb(0 0 0 / 0.13);
   /* Glass buttons: a bright top highlight, a faint rim and a soft lift */
   --shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
 
@@ -90,9 +107,21 @@
      Buttons, pills and one-line inputs are fully round (rounded-full); text areas rounded-3xl. */
   --radius-card: 1.5rem; /* 24px: cards, photos, side cards */
   --radius-panel: 2rem; /* 32px: large panels and feature cards */
+  --radius-band: 2.1875rem; /* 35px: the business panel on the home page */
 
   /* ===== Type ===== */
   --text-caption: 0.8125rem; /* 13px: legal line and fine print */
+  --text-2xs: 0.625rem; /* 10px: filter chips */
+  --text-2xs--line-height: normal;
+  /* Home page heading (48/55) and section headings (32) */
+  --text-hero: 3rem;
+  --text-hero--line-height: 3.4375rem;
+  --text-hero--letter-spacing: -0.0625rem;
+  --text-band: 3rem;
+  --text-band--line-height: 3.1875rem;
+  --text-section: 2rem;
+  --text-section--line-height: normal;
+  --text-section--letter-spacing: -0.04rem;
   --text-caption--line-height: normal;
 
   /* ===== Motion ===== */
@@ -298,6 +327,7 @@
     --radius-4xl: 2.6rem;
     --radius-card: 1.95rem;
     --radius-panel: 2.6rem;
+    --radius-band: 2.85rem;
   }
   [class*="rounded"]:not([class*="rounded-full"]) {
     corner-shape: squircle;
@@ -446,4 +476,41 @@
 .draw-icon[data-draw="drawn"] :is(path, line, circle, rect, polyline, polygon, ellipse) {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 600ms var(--ease-brand);
+}
+
+/* "Open for new projects" dot in the footer: a soft green glow (from the Figma footer) */
+.glow-dot {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.glow-dot::before,
+.glow-dot::after,
+.glow-dot > span {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+}
+.glow-dot::before {
+  inset: 0;
+  background: #74ffa3;
+  filter: blur(2px);
+}
+.glow-dot::after {
+  inset: 2px;
+  background: #85ffaf;
+  filter: blur(1px);
+}
+.glow-dot > span {
+  inset: 3px;
+  background: #f3fff7;
+  z-index: 1;
+}
+
+/* "Chris for Business" pill on the home page's business panel (from the Figma design) */
+.explore-pill {
+  border: 0.5px solid #fff;
+  background-image: linear-gradient(82.35deg, #000 0.39%, #766c6c 34.86%, #969696 49.97%, #766c6c 65.08%, #000 100.33%);
 }

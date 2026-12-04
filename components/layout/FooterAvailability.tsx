@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { SiteContent } from "@/types/content";
-import { LiveDot } from "@/components/ui/LiveDot";
 
 const link = "text-ink underline underline-offset-2 transition-colors duration-150 hover:decoration-2";
 
@@ -10,7 +9,9 @@ export function FooterAvailability({ site }: { site: SiteContent }) {
   return (
     <p className="flex flex-wrap items-center gap-x-1 gap-y-1">
       <span className="mr-1 flex items-center gap-2 font-semibold text-ink">
-        <LiveDot />
+        <span aria-hidden className="glow-dot">
+          <span />
+        </span>
         Open for new projects{from ? ` from ${from}` : ""}.
       </span>
       <span>Hiring for a product role or need a website or app built?</span>

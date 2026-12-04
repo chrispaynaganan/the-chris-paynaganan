@@ -46,6 +46,12 @@ export const site: SiteContent = {
       year: "2026",
       quote: "I had a picture in my head of what my website should be, and Chris made it real. Now I have one place to send when I apply for auditions, work and everything else.",
     },
+    {
+      name: "Algel Bueno",
+      title: "Marketing Specialist, Pet Resort Hospitality Group",
+      year: "",
+      quote: "I was very impressed with Mark's work. He revamped my old portfolio website into something that truly represents me -- simple and user-friendly. He made sure I am involved with every step he did but I let him decide what's best and he's done an amazing job. He also made me a fantastic logo. Working with him is an awesome experience and I am now more confident to offer my freelance and creative services!",
+    },
   ],
   gallery: [{ title: "WPH Digital Design Concept", date: "March 2024" }],
   business: {

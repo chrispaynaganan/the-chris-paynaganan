@@ -8,8 +8,8 @@ import "./globals.css";
 
 const livvic = Livvic({
   subsets: ["latin"],
-  // Regular, medium and semibold only. Nothing bolder.
-  weight: ["400", "500", "600"],
+  // Light (the navbar's other links), regular, medium and semibold. Nothing bolder.
+  weight: ["300", "400", "500", "600"],
   variable: "--font-livvic",
   display: "swap",
 });

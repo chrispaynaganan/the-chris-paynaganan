@@ -6,6 +6,13 @@ in this folder is reference only: never take its font, Rausch red, ink #222 or c
 
 Tokens live in `app/globals.css`. Buttons live in `components/ui/button.ts`.
 
+## Home page from Figma (Dec 2026)
+
+The home page, navbar and footer follow the Figma file "Portfolio" (MacBook Pro 14" frame). It adds,
+on purpose: Livvic Light (300) for the navbar's other links, italic role lines on cards and reviews,
+one green accent (`accent`, `mint`) for the business panel, 3D category art in `public/categories`,
+and a 60px gutter at 1512px. The navbar and footer are the same on every page (inverted on /business).
+
 ## Ours: never change these to match Airbnb
 
 | | Rule |
