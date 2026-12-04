@@ -17,7 +17,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
         enterpriseUrl={site.enterprise.url}
         linkedIn={site.socials.find((s) => s.label === "LinkedIn")?.url ?? ""}
       />
-      <div className="flex-1 pb-24 md:pb-0">{children}</div>
+      <div className="flex-1">{children}</div>
       <Footer />
       <MobileTabBar />
     </SearchDockProvider>

@@ -6,7 +6,6 @@ import { ProjectExplorer } from "@/components/home/ProjectExplorer";
 import { HowIWork } from "@/components/home/HowIWork";
 import { Reviews } from "@/components/home/Reviews";
 import { BusinessBand } from "@/components/home/BusinessBand";
-import { Availability } from "@/components/home/Availability";
 import { Reveal } from "@/components/motion/Reveal";
 import { buttonClass } from "@/components/ui/button";
 
@@ -19,7 +18,7 @@ export default async function HomePage() {
   const [projects, site] = await Promise.all([getProjects(), getSite()]);
   return (
     <ViewTransition enter={slide.enter} exit={slide.exit} default="none">
-      <main className="flex flex-col gap-16 pt-8 pb-20">
+      <main className="flex flex-col gap-16 pt-8">
         <div className="mx-auto flex w-full max-w-site flex-col gap-16 px-gutter">
           <ProjectExplorer
             projects={projects}
@@ -68,9 +67,6 @@ export default async function HomePage() {
 
         <BusinessBand site={site} />
 
-        <div className="mx-auto w-full max-w-site px-gutter">
-          <Availability site={site} />
-        </div>
       </main>
     </ViewTransition>
   );

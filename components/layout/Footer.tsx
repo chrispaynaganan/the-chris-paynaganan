@@ -1,20 +1,27 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getProjects, getSite } from "@/lib/content";
+import { FooterColumn } from "./FooterColumn";
+import { FooterAvailability } from "./FooterAvailability";
 
-// Full-width footer, laid out in columns like a travel site's.
+type FooterLink = { label: string; href: string; external?: boolean; note?: string; arrow?: boolean };
+
+/**
+ * Laid out like apple.com's footer: a light grey band, small type, a directory of quiet
+ * link columns (folding on phones), one line about availability, then the legal line.
+ */
 export async function Footer() {
   const [site, projects] = await Promise.all([getSite(), getProjects()]);
-  const linkClass = "text-sm text-ink underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-ink";
+  const linkClass = "text-body underline decoration-transparent underline-offset-2 transition-colors duration-150 hover:decoration-current";
 
-  const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+  const columns: { title: string; links: FooterLink[] }[] = [
     { title: "Projects", links: projects.map((p) => ({ label: p.name, href: `/projects/${p.slug}` })) },
     {
       title: "Chris",
       links: [
         { label: "About me", href: "/about" },
+        ...(site.resumeUrl ? [{ label: "Résumé (PDF)", href: site.resumeUrl, external: true }] : []),
         { label: "Gallery", href: "/gallery" },
-        ...(site.resumeUrl ? [{ label: "Résumé", href: site.resumeUrl, external: true }] : []),
         { label: "Book a virtual coffee", href: site.calendlyUrl, external: true },
       ],
     },
@@ -36,66 +43,65 @@ export async function Footer() {
         ...site.socials.map((s) => ({ label: s.label, href: s.url, external: true })),
       ],
     },
+    {
+      title: "My stationery shop",
+      links: [{ label: "Oh, Yvi!", href: site.enterprise.url, external: true, arrow: true, note: "Papered goodness. Stationery made in Lipa, Batangas." }],
+    },
   ];
 
   return (
-    <footer className="w-full border-t border-line-strong bg-paper">
-      <div className="mx-auto max-w-site px-gutter pt-12 pb-8">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-5">
+    <footer className="w-full bg-surface text-xs text-muted">
+      <div className="mx-auto max-w-site px-gutter pt-8 pb-28 md:pt-10 md:pb-6">
+        <nav aria-label="Site directory" className="grid md:grid-cols-5 md:gap-x-8">
           {columns.map((col) => (
-            <div key={col.title} className="flex flex-col gap-3">
-              <h2 className="font-medium">{col.title}</h2>
-              <ul className="flex flex-col gap-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    {l.external ? (
-                      <a href={l.href} target={l.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener" className={linkClass}>
-                        {l.label}
-                      </a>
-                    ) : (
-                      <Link href={l.href} className={linkClass}>
-                        {l.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <FooterColumn key={col.title} title={col.title}>
+              {col.links.map((l) => (
+                <li key={l.label} className="flex flex-col gap-1">
+                  {l.external ? (
+                    <a
+                      href={l.href}
+                      target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+                      rel="noopener"
+                      className={l.arrow ? `group inline-flex items-center gap-0.5 self-start ${linkClass}` : linkClass}
+                    >
+                      {l.label}
+                      {l.arrow && (
+                        <ArrowUpRight aria-hidden className="size-3 transition-transform duration-200 ease-in-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      )}
+                      {!l.href.startsWith("mailto:") && <span className="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className={linkClass}>
+                      {l.label}
+                    </Link>
+                  )}
+                  {l.note && <span>{l.note}</span>}
+                </li>
+              ))}
+            </FooterColumn>
           ))}
-          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <h2 className="text-sm font-medium">My stationery shop</h2>
-            <a
-              href={site.enterprise.url}
-              target="_blank"
-              rel="noopener"
-              className="group flex flex-col gap-2 rounded-card border border-line-strong bg-paper p-4 transition duration-150 hover:border-ink hover:shadow-float"
-            >
-              <span className="flex items-center justify-between text-base font-medium">
-                Oh, Yvi!
-                <span className="sr-only"> (opens in a new tab)</span>
-                <ArrowUpRight aria-hidden className="size-4 transition-transform duration-200 ease-in-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </span>
-              <span className="text-sm text-muted">Papered goodness. Stationery made in Lipa, Batangas.</span>
-            </a>
-          </div>
+        </nav>
+
+        <div className="mt-6 md:mt-10">
+          <FooterAvailability site={site} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-line-strong pt-6 text-caption text-muted md:flex-row md:items-center md:justify-between">
+        <div className="mt-4 flex flex-col gap-2 border-t border-line-strong pt-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>© {new Date().getFullYear()} Chris Enterprise</span>
-            <span aria-hidden>·</span>
-            <Link href="/privacy-policy" className="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current">Privacy</Link>
-            <span aria-hidden>·</span>
-            <Link href="/terms-and-conditions" className="underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current">Terms</Link>
+            <span>
+              Copyright © {new Date().getFullYear()} Chris Paynaganan · Chris Enterprise. All rights reserved.
+            </span>
+            <span className="flex items-center gap-2">
+              <Link href="/privacy-policy" className={linkClass}>
+                Privacy
+              </Link>
+              <span aria-hidden className="h-3 w-px bg-line-strong" />
+              <Link href="/terms-and-conditions" className={linkClass}>
+                Terms
+              </Link>
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <span>{site.location}</span>
-            {site.socials.map((s) => (
-              <a key={s.label} href={s.url} target="_blank" rel="noopener" className="text-ink hover:underline hover:underline-offset-4">
-                {s.label}
-              </a>
-            ))}
-          </div>
+          <span>{site.location}</span>
         </div>
       </div>
     </footer>
