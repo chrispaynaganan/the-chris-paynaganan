@@ -160,8 +160,9 @@ export interface SiteContent {
   /**
    * Home page figures that only you can fill in. Anything left empty is simply not shown.
    * availableFrom: like "January 2027" · clients / teams: counts for the reviews stats line.
+   * designingSince: the year you started designing at all (before UX), for the About card.
    */
-  home?: { availableFrom?: string; clients?: number; teams?: number };
+  home?: { availableFrom?: string; clients?: number; teams?: number; designingSince?: number };
   story: string[];
   karinderya: string;
   interests: string[];

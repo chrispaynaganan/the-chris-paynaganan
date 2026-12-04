@@ -54,6 +54,11 @@ export function ProjectExplorer({
   const [revealed] = useState(() => new Set<string>());
   const q = query.trim().toLowerCase();
 
+  // A link like /?shipped=1#results opens the grid with "Shipped only" already on
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("shipped") === "1") setLiveOnly(true);
+  }, [setLiveOnly]);
+
   // When the big pill scrolls under the header, the compact one slides into the header
   useEffect(() => {
     const el = pillRef.current;

@@ -19,7 +19,7 @@ export const site: SiteContent = {
   hostTeaser:
     "I started as a graphic artist, joined the military for steady income, and found my way back to design through a developer bootcamp. These days I design and build, mostly solo.",
   // Fill these in to show them on the home page; empty ones stay hidden.
-  home: { availableFrom: "", clients: undefined, teams: undefined },
+  home: { availableFrom: "", clients: undefined, teams: undefined, designingSince: 2015 },
   story: [
     "Dear diary. I started out as a graphic artist, then joined the military for steady income. When I’d saved enough to go back to design, the pandemic hit, so I took call center shifts, taught ESL and did virtual assistant work. A developer bootcamp pulled me back in, and that’s where I fell for interface design and for being genuinely useful to people. My first design job came with early work I still think of as imperfect but meaningful.",
     "I began on a team handling documentation, user research and design. Now I lead solo projects across healthcare, fitness, accounting and, lately, voice acting. I even see a little military discipline in how I run UX research.",

@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { HostPhoto } from "@/components/layout/HostPhoto";
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
 import { getPassport, getProjects, getSite } from "@/lib/content";
 import { buttonClass, glassButtonClass } from "@/components/ui/button";
 import { GlassFill } from "@/components/ui/Glass";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/motion/Reveal";
 import { PassportSection } from "@/components/stamps/PassportSection";
+import { HostCard } from "@/components/about/HostCard";
 
 export const metadata: Metadata = { title: "About Chris" };
 
@@ -15,42 +14,12 @@ const chip = "rounded-full border border-line-strong px-3.5 py-2 text-sm transit
 
 export default async function AboutPage() {
   const [site, projects, passport] = await Promise.all([getSite(), getProjects(), getPassport()]);
-  const live = projects.filter((p) => p.status === "live").length;
-  const since = Math.min(...projects.map((p) => p.year));
-  const stampCount = passport.filter((s) => s.earned).length;
 
   return (
     <main className="mx-auto flex max-w-site flex-col gap-16 px-gutter pt-12 pb-20">
       <div className="flex flex-wrap items-start gap-16">
         <aside className="flex w-full flex-col gap-5 md:sticky md:top-20 md:w-80 md:shrink-0">
-          <div className="grid animate-fade-up grid-cols-2 items-center gap-4 rounded-panel p-7 shadow-float">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <HostPhoto src={site.photoUrl} name={site.name} className="size-26" />
-              <span className="text-2xl font-semibold tracking-tight">Chris</span>
-              <span className="text-xs font-medium">{site.role}</span>
-            </div>
-            <dl className="flex flex-col">
-              {[
-                [String(projects.length), "Projects"],
-                [String(live), "Shipped & live"],
-                [String(stampCount), "Passport stamps"],
-                [String(since), "Designing since"],
-              ].map(([n, l], i, arr) => (
-                <div key={l} className={i < arr.length - 1 ? "flex flex-col-reverse border-b border-line-strong py-2.5" : "flex flex-col-reverse pt-2.5"}>
-                  <dt className="text-xs font-medium">{l}</dt>
-                  <dd className="text-xl font-semibold">{n}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="flex flex-col gap-3 rounded-card border border-line-strong p-6">
-            <span className="text-lg font-semibold">Chris’s confirmed information</span>
-            {["Email address", "LinkedIn profile", `${live} live sites`].map((t) => (
-              <span key={t} className="flex items-center gap-2.5">
-                <Check aria-hidden className="size-4.5 stroke-3 text-ok" /> {t}
-              </span>
-            ))}
-          </div>
+          <HostCard site={site} projects={projects} passport={passport} />
         </aside>
 
         <div className="flex min-w-0 flex-1 basis-lg flex-col gap-8">

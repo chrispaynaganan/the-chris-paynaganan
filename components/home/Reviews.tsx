@@ -7,7 +7,7 @@ type Review = { name: string; role: string; project?: string; quote: string };
 const real = (q: string) => !!q.trim() && !q.trim().startsWith("[");
 
 /** Real testimonials only: the ones on projects, then the general ones in Site & About. */
-function collect(projects: Project[], site: SiteContent): Review[] {
+export function collectReviews(projects: Project[], site: SiteContent): Review[] {
   const fromProjects = projects.flatMap((p) =>
     (p.testimonials ?? [])
       .filter((t) => real(t.quote))
@@ -55,7 +55,7 @@ export function Reviews({
   projects: Project[];
   site: SiteContent;
 }) {
-  const reviews = collect(projects, site).slice(0, 3);
+  const reviews = collectReviews(projects, site).slice(0, 3);
   if (!reviews.length) return null;
 
   const years = projects.flatMap((p) =>
