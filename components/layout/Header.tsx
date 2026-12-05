@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu as GlassMenu } from "glisse";
-import { Menu as MenuIcon, X } from "lucide-react";
+import { Folder, Menu as MenuIcon, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useSearchDock } from "@/components/home/SearchDock";
 import { GlassFill } from "@/components/ui/Glass";
@@ -124,18 +124,19 @@ export function Header({
     useSearchDock();
   const reduce = useReducedMotion();
 
-  // Going to Chris for Business: a black circle spreads from the briefcase until it covers the
-  // screen, then the page changes underneath it and the black lifts to show it. The business
-  // page can't appear before the black has reached it. Reduced motion: a normal link.
+  // Switching sites with the navbar's briefcase/folder: a circle in the colour of the page you're
+  // going to spreads from the icon until it covers the screen (black to Chris for Business, white
+  // back to the portfolio), then the page changes underneath it and the colour lifts to show it.
+  // The new page can't appear before the colour has reached it. Reduced motion: a normal link.
   const router = useRouter();
   const [reveal, setReveal] = useState<{
     x: number;
     y: number;
     r: number;
+    to: "/business" | "/";
   } | null>(null);
-  const revealBusiness = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const switchSite = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (
-      dark ||
       reduce ||
       e.metaKey ||
       e.ctrlKey ||
@@ -155,17 +156,18 @@ export function Header({
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y),
       ),
+      to: dark ? "/" : "/business",
     });
   };
   const onCovered = () => {
-    router.push("/business");
-    // Lift the black once the business page is on screen (or after 5s, whatever happens)
+    if (!reveal) return;
+    router.push(reveal.to);
+    // Lift the colour once the new page is on screen (or after 5s, whatever happens)
+    const arrived =
+      reveal.to === "/business" ? '[data-page="business"]' : "#hero";
     const started = Date.now();
     const check = () => {
-      if (
-        document.querySelector('[data-page="business"]') ||
-        Date.now() - started > 5000
-      )
+      if (document.querySelector(arrived) || Date.now() - started > 5000)
         setReveal(null);
       else window.setTimeout(check, 30);
     };
@@ -297,21 +299,23 @@ export function Header({
                 className={cn(dark && "invert")}
               />
             </button>
+            {/* On Chris for Business the briefcase becomes a folder: back to the portfolio */}
             <Link
-              href="/business"
-              aria-label="Chris for Business"
-              aria-current={dark ? "page" : undefined}
-              onClick={revealBusiness}
+              href={dark ? "/" : "/business"}
+              aria-label={dark ? "Back to the portfolio" : "Chris for Business"}
+              onClick={switchSite}
               className="flex size-6 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
-              <img
-                src="/icons/briefcase.svg"
-                alt=""
-                width={19}
-                height={16}
-                className={cn(dark && "invert")}
-              />
+              {dark ? (
+                <Folder
+                  aria-hidden
+                  className="text-paper size-5"
+                  strokeWidth={1.5}
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- icon from the design
+                <img src="/icons/briefcase.svg" alt="" width={19} height={16} />
+              )}
             </Link>
           </div>
           <div className="md:hidden">
@@ -341,7 +345,10 @@ export function Header({
                 }
                 exit={{ opacity: 0, transition: { duration: 0.25, ease } }}
                 onAnimationEnd={onCovered}
-                className="business-reveal bg-ink fixed inset-0 z-50"
+                className={cn(
+                  "business-reveal fixed inset-0 z-50",
+                  reveal.to === "/business" ? "bg-ink" : "bg-paper",
+                )}
               />
             )}
           </AnimatePresence>,
