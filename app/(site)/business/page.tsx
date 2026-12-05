@@ -5,13 +5,13 @@ import { Faq } from "@/components/business/Faq";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { Marquee } from "@/components/business/Marquee";
 import { AddOns } from "@/components/business/AddOns";
-import { BundleBuilder } from "@/components/business/BundleBuilder";
 import { Reveal } from "@/components/motion/Reveal";
 import FoldText from "@/components/reactbits/FoldText";
 import { buttonClass } from "@/components/ui/button";
 import { BusinessGlow } from "@/components/business/BusinessGlow";
 import { Check, ChevronDown, X } from "lucide-react";
 import { ProcessTabs } from "@/components/business/ProcessTabs";
+import { CallAgenda } from "@/components/business/CallAgenda";
 
 export const metadata: Metadata = { title: "Chris for Business" };
 
@@ -158,18 +158,7 @@ export default async function BusinessPage() {
               Each bundle is a complete project, from research to launch. Pick the one closest to where you are now, and we’ll confirm it on the call.
             </p>
           </Reveal>
-          <Bundles business={b.companyBundles} personal={b.bundles} notes={b.notes} />
-        </section>
-
-        {/* Build your own */}
-        <section id="build" aria-labelledby="byo-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter id="byo-title" title="Or build your own bundle." />
-          <Reveal>
-            <p className="max-w-3xl text-lg text-paper/75">
-              Pick only what you need, and watch the price add up as you go. Every part is priced the same way as the bundles, by the hours it takes.
-            </p>
-          </Reveal>
-          <BundleBuilder rates={b.builder.rates} items={b.builder.items} bundles={{ personal: b.bundles, business: b.companyBundles }} />
+          <Bundles business={b.companyBundles} personal={b.bundles} notes={b.notes} builder={b.builder} />
         </section>
 
         {/* Process */}
@@ -270,22 +259,7 @@ export default async function BusinessPage() {
                 <p className="text-2xl">A rough idea is plenty. I read every message myself and reply within 1 business day.</p>
                 <p className="text-sm text-paper/60">Not sure which bundle? Leave it on “Help me choose.” We’ll settle it together on the call.</p>
               </div>
-              <div className="flex flex-col gap-4 rounded-panel border border-paper/15 p-6">
-                <span className="text-xs font-medium tracking-widest text-paper/60 uppercase">What happens on the call · 45 min, free</span>
-                <ol className="flex flex-col gap-3">
-                  {b.callAgenda.map((a, i) => (
-                    <li key={a.title} className="flex items-baseline gap-3 text-sm">
-                      <span className="text-paper/40">{i + 1}</span>
-                      <span className="flex-1 text-paper/85">{a.title}</span>
-                      <span className="shrink-0 text-paper/50">{a.minutes}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="text-sm text-paper/70">{b.callOutcome}</p>
-                <a href={site.calendlyUrl} target="_blank" rel="noopener" className={buttonClass("secondary", "self-start", true)}>
-                  Book a discovery call
-                </a>
-              </div>
+              <CallAgenda agenda={b.callAgenda} outcome={b.callOutcome} calendlyUrl={site.calendlyUrl} />
             </Reveal>
             <Reveal delay={0.1} className="lg:col-span-8">
               <InquiryForm

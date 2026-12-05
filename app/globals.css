@@ -530,3 +530,11 @@
 summary::-webkit-details-marker {
   display: none;
 }
+
+/* Compact switches on phones, so a button fits beside them (bundles) and three options fit (add-ons) */
+@media (width < 48rem) {
+  .segmented-compact.lg-segmented,
+  .segmented-compact .lg-segmented {
+    --lg-tab-width: 6rem;
+  }
+}
