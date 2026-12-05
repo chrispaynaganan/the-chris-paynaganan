@@ -14,11 +14,10 @@ import { ProjectCard } from "./ProjectCard";
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
 // How many cards sit in a row, so cards in the same row stagger left to right as the row scrolls in.
-// Matches the grid: 1 column, sm 2, lg 3, xl 4.
+// Matches the grid: 2 columns on phones, md (tablets) 3, xl 4.
 const columnQueries = [
   ["(min-width: 80rem)", 4],
-  ["(min-width: 64rem)", 3],
-  ["(min-width: 40rem)", 2],
+  ["(min-width: 48rem)", 3],
 ] as const;
 function subscribeColumns(onChange: () => void) {
   const lists = columnQueries.map(([q]) => window.matchMedia(q));
@@ -28,8 +27,8 @@ function subscribeColumns(onChange: () => void) {
 function useColumns() {
   return useSyncExternalStore(
     subscribeColumns,
-    () => columnQueries.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 1,
-    () => 1,
+    () => columnQueries.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 2,
+    () => 2,
   );
 }
 
@@ -173,7 +172,7 @@ export function ProjectExplorer({
         </AnimatePresence>
       </div>
 
-      <motion.div id="results" layout className="grid scroll-mt-24 grid-cols-1 gap-x-5 gap-y-10 pt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <motion.div id="results" layout className="grid scroll-mt-24 grid-cols-2 gap-x-3 gap-y-6 pt-8 md:grid-cols-3 md:gap-x-4 md:gap-y-8 xl:grid-cols-4 xl:gap-x-5 xl:gap-y-10">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p, i) => (
             // Filtering: a short crossfade, and cards that stay slide smoothly into their new spots
