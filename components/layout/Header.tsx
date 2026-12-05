@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu as GlassMenu } from "glisse";
 import { Menu as MenuIcon, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useSearchDock } from "@/components/home/SearchDock";
+import { GlassFill } from "@/components/ui/Glass";
 import { SearchSuggestions } from "@/components/home/SearchSuggestions";
 import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSitePath } from "./useSitePath";
@@ -35,7 +36,9 @@ function usePastHero(pathname: string) {
   useEffect(() => {
     const on = () => {
       const hero = document.getElementById("hero");
-      setPast(hero ? hero.getBoundingClientRect().bottom <= 60 : window.scrollY > 4);
+      setPast(
+        hero ? hero.getBoundingClientRect().bottom <= 60 : window.scrollY > 4,
+      );
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -67,7 +70,15 @@ function NavBlur({ on, tint }: { on: boolean; tint: string }) {
 }
 
 /** Phones only: the links that don't fit, in a glass menu. */
-function SiteMenu({ calendly, enterpriseUrl, resumeUrl }: { calendly: string; enterpriseUrl: string; resumeUrl?: string }) {
+function SiteMenu({
+  calendly,
+  enterpriseUrl,
+  resumeUrl,
+}: {
+  calendly: string;
+  enterpriseUrl: string;
+  resumeUrl?: string;
+}) {
   const router = useRouter();
   const open = (url: string) => window.open(url, "_blank", "noopener");
   return (
@@ -77,7 +88,9 @@ function SiteMenu({ calendly, enterpriseUrl, resumeUrl }: { calendly: string; en
       icon={<MenuIcon aria-hidden className="size-4.5" />}
       items={[
         { label: "About me", onSelect: () => router.push("/about") },
-        ...(resumeUrl ? [{ label: "Résumé", onSelect: () => open(resumeUrl) }] : []),
+        ...(resumeUrl
+          ? [{ label: "Résumé", onSelect: () => open(resumeUrl) }]
+          : []),
         { label: "Process", onSelect: () => router.push("/business#process") },
         { label: "Systems", onSelect: () => router.push("/systems") },
         { label: "Gallery", onSelect: () => router.push("/gallery") },
@@ -107,22 +120,80 @@ export function Header({
   const scrolled = useScrolled();
   const compact = usePastHero(pathname);
   const dark = pathname.startsWith("/business");
-  const { query, setQuery, expanded, setExpanded, showResults } = useSearchDock();
+  const { query, setQuery, expanded, setExpanded, showResults } =
+    useSearchDock();
+  const reduce = useReducedMotion();
+
+  // Going to Chris for Business: a black circle spreads from the briefcase until it covers the
+  // screen, then the page changes underneath it and the black lifts to show it. The business
+  // page can't appear before the black has reached it. Reduced motion: a normal link.
+  const router = useRouter();
+  const [reveal, setReveal] = useState<{
+    x: number;
+    y: number;
+    r: number;
+  } | null>(null);
+  const revealBusiness = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      dark ||
+      reduce ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0
+    )
+      return;
+    e.preventDefault();
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    setReveal({
+      x,
+      y,
+      r: Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      ),
+    });
+  };
+  const onCovered = () => {
+    router.push("/business");
+    // Lift the black once the business page is on screen (or after 5s, whatever happens)
+    const started = Date.now();
+    const check = () => {
+      if (
+        document.querySelector('[data-page="business"]') ||
+        Date.now() - started > 5000
+      )
+        setReveal(null);
+      else window.setTimeout(check, 30);
+    };
+    check();
+  };
 
   const links = [
-    { href: "/", label: "Projects", on: pathname === "/" || pathname.startsWith("/projects") },
+    {
+      href: "/",
+      label: "Projects",
+      on: pathname === "/" || pathname.startsWith("/projects"),
+    },
     { href: "/gallery", label: "Gallery", on: pathname.startsWith("/gallery") },
     { href: "/about", label: "About Me", on: pathname.startsWith("/about") },
-    ...(resumeUrl ? [{ href: resumeUrl, label: "Résumé", on: false, external: true }] : []),
+    ...(resumeUrl
+      ? [{ href: resumeUrl, label: "Résumé", on: false, external: true }]
+      : []),
     { href: "/business#process", label: "Process", on: false },
     { href: "/systems", label: "Systems", on: pathname.startsWith("/systems") },
   ];
-  const linkClass = "underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
+  const linkClass =
+    "underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
 
   // Escape closes the search
   useEffect(() => {
     if (!expanded) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && setExpanded(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [expanded, setExpanded]);
@@ -130,72 +201,148 @@ export function Header({
   return (
     <header
       style={{ viewTransitionName: "site-header" }}
-      className={cn("sticky top-0 z-30 transition-colors duration-300", dark ? "text-paper" : "text-ink", dark && !scrolled && "bg-ink", !dark && !scrolled && "bg-paper")}
+      data-theme={dark ? "dark" : undefined}
+      className={cn(
+        "sticky top-0 z-30 transition-colors duration-300",
+        dark ? "text-paper" : "text-ink",
+        dark && !scrolled && "bg-ink",
+        !dark && !scrolled && "bg-paper",
+      )}
     >
       <NavBlur
         on={scrolled}
-        tint={dark ? "color-mix(in srgb, var(--color-ink) 92%, transparent)" : "color-mix(in srgb, var(--color-paper) 92%, transparent)"}
+        tint={
+          dark
+            ? "color-mix(in srgb, var(--color-ink) 92%, transparent)"
+            : "color-mix(in srgb, var(--color-paper) 92%, transparent)"
+        }
       />
       {/* Past the hero: a soft shadow fades in and the bar tightens a little */}
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 -z-10 shadow-float transition-opacity duration-200 ease-in-out",
+          "shadow-float pointer-events-none absolute inset-0 -z-10 transition-opacity duration-200 ease-in-out",
           compact && !dark ? "opacity-100" : "opacity-0",
         )}
       />
       <div
         className={cn(
-          "mx-auto flex max-w-site items-center justify-between gap-8 px-gutter transition-all duration-200 ease-in-out md:justify-center",
+          "max-w-site px-gutter mx-auto flex items-center justify-between gap-8 transition-all duration-200 ease-in-out md:justify-center",
           compact ? "h-13" : "h-15",
         )}
       >
         <Link href="/" aria-label="Chris Paynaganan, home" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- the SVG logo at its own size */}
-          <img src="/brand/cp-logo.svg" alt="" width={38} height={18} className={cn(dark && "invert")} />
+          <img
+            src="/brand/cp-logo.svg"
+            alt=""
+            width={38}
+            height={18}
+            className={cn(dark && "invert")}
+          />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 text-xs md:flex">
+        <nav
+          aria-label="Main"
+          className="hidden items-center gap-8 text-xs md:flex"
+        >
           {links.map((l) =>
             l.external ? (
-              <a key={l.label} href={l.href} target="_blank" rel="noopener" className={cn("font-light", linkClass)}>
+              <a
+                key={l.label}
+                href={l.href}
+                target="_blank"
+                rel="noopener"
+                className={cn("font-light", linkClass)}
+              >
                 {l.label}
                 <span className="sr-only"> (PDF, opens in a new tab)</span>
               </a>
             ) : (
-              <Link key={l.label} href={l.href} aria-current={l.on ? "page" : undefined} className={cn(l.on ? "font-normal" : "font-light", linkClass)}>
+              <Link
+                key={l.label}
+                href={l.href}
+                aria-current={l.on ? "page" : undefined}
+                className={cn(l.on ? "font-normal" : "font-light", linkClass)}
+              >
                 {l.label}
               </Link>
             ),
           )}
         </nav>
 
-        <div className="flex items-center gap-8">
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            aria-expanded={expanded}
-            aria-label="Search the projects"
-            className="flex size-6 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
-            <img src="/icons/search.svg" alt="" width={15} height={16} className={cn(dark && "invert")} />
-          </button>
-          <Link
-            href="/business"
-            aria-label="Chris for Business"
-            aria-current={dark ? "page" : undefined}
-            className="flex size-6 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
-            <img src="/icons/briefcase.svg" alt="" width={19} height={16} className={cn(dark && "invert")} />
-          </Link>
+        {/* Phones: search and briefcase share a glass pill, the menu sits in its own glass circle */}
+        <div className="flex items-center gap-3 md:gap-8">
+          <div className="relative isolate flex h-11 items-center gap-5 rounded-full px-4 md:h-auto md:gap-8 md:px-0">
+            <span className="absolute inset-0 md:hidden">
+              <GlassFill dark={dark} />
+            </span>
+            <button
+              type="button"
+              onClick={() => setExpanded(!expanded)}
+              aria-expanded={expanded}
+              aria-label="Search the projects"
+              className="flex size-6 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
+              <img
+                src="/icons/search.svg"
+                alt=""
+                width={15}
+                height={16}
+                className={cn(dark && "invert")}
+              />
+            </button>
+            <Link
+              href="/business"
+              aria-label="Chris for Business"
+              aria-current={dark ? "page" : undefined}
+              onClick={revealBusiness}
+              className="flex size-6 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
+              <img
+                src="/icons/briefcase.svg"
+                alt=""
+                width={19}
+                height={16}
+                className={cn(dark && "invert")}
+              />
+            </Link>
+          </div>
           <div className="md:hidden">
-            <SiteMenu calendly={calendly} enterpriseUrl={enterpriseUrl} resumeUrl={resumeUrl} />
+            <SiteMenu
+              calendly={calendly}
+              enterpriseUrl={enterpriseUrl}
+              resumeUrl={resumeUrl}
+            />
           </div>
         </div>
       </div>
 
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {reveal && (
+              <motion.div
+                key="business-reveal"
+                aria-hidden
+                // The spread is a CSS animation (business-reveal in globals.css); motion only fades it out
+                style={
+                  {
+                    "--reveal-x": `${reveal.x}px`,
+                    "--reveal-y": `${reveal.y}px`,
+                    "--reveal-r": `${reveal.r}px`,
+                  } as React.CSSProperties
+                }
+                exit={{ opacity: 0, transition: { duration: 0.25, ease } }}
+                onAnimationEnd={onCovered}
+                className="business-reveal bg-ink fixed inset-0 z-50"
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
@@ -207,7 +354,7 @@ export function Header({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-20 bg-ink/25"
+                className="bg-ink/25 fixed inset-0 z-20"
               />
             )}
           </AnimatePresence>,
@@ -221,10 +368,10 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease }}
-            className="absolute inset-x-0 top-full flex justify-center px-gutter pt-3 text-ink"
+            className="px-gutter text-ink absolute inset-x-0 top-full flex justify-center pt-3"
           >
             <div className="flex w-full max-w-3xl flex-col gap-3">
-              <div className="flex h-12 items-center rounded-full border border-line-strong bg-paper py-1 pr-1 pl-5 shadow-float">
+              <div className="border-line-strong bg-paper shadow-float flex h-12 items-center rounded-full border py-1 pr-1 pl-5">
                 <label htmlFor="site-search" className="sr-only">
                   Search the diary
                 </label>
@@ -239,20 +386,20 @@ export function Header({
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && showResults()}
                   placeholder="Search the diary: project, industry or platform"
-                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
+                  className="placeholder:text-muted min-w-0 flex-1 bg-transparent text-sm outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
                   aria-label="Close search"
-                  className="mx-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition hover:bg-surface"
+                  className="hover:bg-surface mx-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
                 >
                   <X aria-hidden className="size-4" />
                 </button>
                 <button
                   type="button"
                   onClick={showResults}
-                  className="flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition hover:scale-105 active:scale-97"
+                  className="bg-ink text-paper flex h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium transition hover:scale-105 active:scale-97"
                 >
                   Search
                 </button>

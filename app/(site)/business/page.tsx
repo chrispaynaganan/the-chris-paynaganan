@@ -46,7 +46,7 @@ export default async function BusinessPage() {
   const industries = ["Healthcare", "Fitness", "Accounting", "Voice & audio", "Coaching", "Maritime", "Personal brands", "SaaS"];
 
   return (
-    <div data-theme="dark" className="relative isolate bg-ink text-paper">
+    <div data-theme="dark" data-page="business" className="relative isolate bg-ink text-paper">
       <BusinessGlow />
       <div className="relative z-1">
       {/* Hero */}

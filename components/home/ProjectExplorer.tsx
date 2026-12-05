@@ -56,7 +56,7 @@ function ChipGroup<T extends string>({
   onChange: (v: T | null) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-0.5 rounded-full bg-chip-track p-1">
+    <div role="group" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-full bg-chip-track p-1 whitespace-nowrap">
       {options.map((o) => {
         const on = o.id === value;
         return (
@@ -66,7 +66,7 @@ function ChipGroup<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(on ? null : o.id)}
             className={cn(
-              "relative cursor-pointer rounded-full px-1.5 py-1.25 text-2xs font-medium transition-colors duration-150",
+              "relative cursor-pointer rounded-full px-3 py-2 text-sm font-medium transition-colors duration-150 md:px-1.5 md:py-1.25 md:text-2xs",
               on ? "text-chip-on" : "text-ink hover:text-chip-on",
             )}
           >
@@ -149,7 +149,7 @@ export function ProjectExplorer({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 pt-7">
+      <div className="flex flex-wrap items-center gap-3 pt-7 md:gap-4">
         <ChipGroup label="Platform" options={platforms} value={platform} onChange={setPlatform} />
         <ChipGroup label="Status" options={statuses} value={status} onChange={setStatus} />
         <AnimatePresence>

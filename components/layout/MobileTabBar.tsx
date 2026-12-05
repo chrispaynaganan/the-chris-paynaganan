@@ -2,19 +2,17 @@
 
 import Link from "next/link";
 import { TabBar } from "glisse";
-import { Briefcase, Images, Search, User } from "lucide-react";
+import { Images, Search, User } from "lucide-react";
 import { useSitePath } from "./useSitePath";
 
 const items = [
   { value: "projects", label: "Projects", href: "/", icon: <Search aria-hidden className="size-5" /> },
   { value: "gallery", label: "Gallery", href: "/gallery", icon: <Images aria-hidden className="size-5" /> },
-  { value: "business", label: "Business", href: "/business", icon: <Briefcase aria-hidden className="size-5" /> },
   { value: "about", label: "About", href: "/about", icon: <User aria-hidden className="size-5" /> },
 ];
 
 function current(pathname: string) {
   if (pathname.startsWith("/gallery")) return "gallery";
-  if (pathname.startsWith("/business")) return "business";
   if (pathname.startsWith("/about") || pathname.startsWith("/contact")) return "about";
   if (pathname === "/") return "projects";
   return null;

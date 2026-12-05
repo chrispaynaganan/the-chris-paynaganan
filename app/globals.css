@@ -514,3 +514,14 @@
   border: 0.5px solid #fff;
   background-image: linear-gradient(82.35deg, #000 0.39%, #766c6c 34.86%, #969696 49.97%, #766c6c 65.08%, #000 100.33%);
 }
+
+/* ===== "Chris for Business" reveal (components/layout/Header.tsx) =====
+   A circle of black spreads from the briefcase until it covers the screen; only then does the
+   business page load underneath. */
+.business-reveal {
+  animation: business-reveal 600ms var(--ease-brand) both;
+}
+@keyframes business-reveal {
+  from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
+  to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+}
