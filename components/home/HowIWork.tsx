@@ -33,7 +33,7 @@ export function HowIWork({ site }: { site: SiteContent }) {
       <h2 id="how-i-work" className="text-section font-medium">
         What you get when you work with me
       </h2>
-      <ul className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-10 xl:grid-cols-6">
         {items.map((it, i) => (
           <li key={it.title}>
             <Reveal delay={i * 0.07} y={12} duration={0.4} className="flex flex-col gap-6">

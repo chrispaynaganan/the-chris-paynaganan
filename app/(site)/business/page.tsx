@@ -10,19 +10,15 @@ import { Reveal } from "@/components/motion/Reveal";
 import FoldText from "@/components/reactbits/FoldText";
 import { buttonClass } from "@/components/ui/button";
 import { BusinessGlow } from "@/components/business/BusinessGlow";
-import { Check, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
+import { ProcessTabs } from "@/components/business/ProcessTabs";
 
 export const metadata: Metadata = { title: "Chris for Business" };
 
-/** "01 — Bundles" chapter heading, left-aligned, with a hairline across the page. */
-function Chapter({ n, label, title, id }: { n: string; label: string; title: string; id: string }) {
+/** A section heading, left-aligned. */
+function Chapter({ title, id }: { title: string; id: string }) {
   return (
-    <Reveal className="flex flex-col gap-6">
-      <div className="flex items-center gap-4 text-xs font-medium tracking-widest text-paper/60 uppercase">
-        <span>{n}</span>
-        <span aria-hidden className="h-px flex-1 bg-paper/15" />
-        <span>{label}</span>
-      </div>
+    <Reveal>
       <h2 id={id} className="max-w-4xl text-4xl md:text-6xl">
         {title}
       </h2>
@@ -55,7 +51,6 @@ export default async function BusinessPage() {
           <div className="flex flex-col gap-8 lg:col-span-8">
             <Reveal y={8} className="flex items-center gap-3 text-xs font-medium tracking-widest uppercase">
               <span className="rounded-full border border-paper/40 px-3 py-1">Chris for Business</span>
-              <span className="text-paper/60">One person, start to finish</span>
             </Reveal>
             <h1 className="text-5xl md:text-7xl">
               {/* React Bits FoldText: each letter swings down from its top edge, and folds away near the cursor */}
@@ -91,9 +86,9 @@ export default async function BusinessPage() {
           </Reveal>
         </div>
 
-        <ul className="grid grid-cols-1 border-t border-paper/15 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 border-t border-paper/15 md:grid-cols-4">
           {promises.map(([title, body], i) => (
-            <li key={title} className="border-b border-paper/15 py-6 sm:pr-6 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0">
+            <li key={title} className="border-b border-paper/15 py-6 odd:pr-4 even:pl-4 md:border-b-0 md:border-l md:px-4 md:first:border-l-0 md:first:pl-0 lg:px-6">
               <Reveal delay={0.6 + i * 0.08} y={10} className="flex flex-col gap-1.5">
                 <span className="font-medium">{title}</span>
                 <span className="text-sm text-paper/60">{body}</span>
@@ -108,27 +103,25 @@ export default async function BusinessPage() {
       <main className="mx-auto flex max-w-site flex-col gap-32 px-gutter pt-24 pb-32">
         {/* Why me */}
         <section id="why" aria-labelledby="w-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="01" label="Why me" id="w-title" title="One person who designs it, builds it and answers for it." />
-          <Reveal className="grid gap-8 rounded-panel bg-paper p-10 text-ink md:grid-cols-3 md:p-14">
-            <div className="flex flex-col gap-2">
-              <span className="text-6xl">{projects.length}</span>
-              <span className="text-sm text-muted">Projects designed, from healthcare to voice</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-6xl">{live}</span>
-              <span className="text-sm text-muted">Client sites live right now</span>
-            </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-6xl">1</span>
-              <span className="text-sm text-muted">Point of contact, from first call to launch</span>
-            </div>
+          <Chapter id="w-title" title="One person who designs it, builds it and answers for it." />
+          <Reveal className="grid grid-cols-3 gap-4 rounded-card bg-ink-soft p-5 md:gap-8 md:p-8">
+            {[
+              [projects.length, "Projects designed, from healthcare to voice"],
+              [live, "Client sites live right now"],
+              [1, "Point of contact, from first call to launch"],
+            ].map(([n, label]) => (
+              <div key={label} className="flex flex-col gap-1.5">
+                <span className="text-4xl text-accent md:text-6xl">{n}</span>
+                <span className="text-xs text-paper/65 md:text-sm">{label}</span>
+              </div>
+            ))}
           </Reveal>
-          <ul className="grid gap-x-6 gap-y-10 md:grid-cols-3">
+          <ul className="grid grid-cols-3 gap-x-3 md:gap-x-6">
             {b.whyMe.map((w, i) => (
               <li key={w.title}>
-                <Reveal delay={i * 0.08} y={14} className="flex flex-col gap-3 border-t border-paper/30 pt-5">
-                  <span className="text-xl">{w.title}</span>
-                  <span className="text-paper/65">{w.body}</span>
+                <Reveal delay={i * 0.08} y={14} className="flex flex-col gap-2 border-t border-paper/30 pt-4 md:gap-3 md:pt-5">
+                  <span className="text-sm md:text-xl">{w.title}</span>
+                  <span className="text-xs text-paper/65 md:text-base">{w.body}</span>
                 </Reveal>
               </li>
             ))}
@@ -137,7 +130,7 @@ export default async function BusinessPage() {
 
         {/* Who it's for */}
         <section id="fit" aria-labelledby="fit-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="02" label="Who it’s for" id="fit-title" title="A good fit, and an honest not." />
+          <Chapter id="fit-title" title="A good fit, and an honest not." />
           <div className="grid gap-10 md:grid-cols-2">
             {[
               { label: "A good fit if you’re…", items: b.fit.good, mark: Check },
@@ -159,7 +152,7 @@ export default async function BusinessPage() {
 
         {/* Bundles */}
         <section id="bundles" aria-labelledby="b-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="03" label="Bundles" id="b-title" title="Three ways to work together." />
+          <Chapter id="b-title" title="Three ways to work together." />
           <Reveal>
             <p className="max-w-3xl text-lg text-paper/75">
               Each bundle is a complete project, from research to launch. Pick the one closest to where you are now, and we’ll confirm it on the call.
@@ -170,7 +163,7 @@ export default async function BusinessPage() {
 
         {/* Build your own */}
         <section id="build" aria-labelledby="byo-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="04" label="Build your own" id="byo-title" title="Or build your own bundle." />
+          <Chapter id="byo-title" title="Or build your own bundle." />
           <Reveal>
             <p className="max-w-3xl text-lg text-paper/75">
               Pick only what you need, and watch the price add up as you go. Every part is priced the same way as the bundles, by the hours it takes.
@@ -181,46 +174,13 @@ export default async function BusinessPage() {
 
         {/* Process */}
         <section id="process" aria-labelledby="p-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="05" label="Process" id="p-title" title="How a project unfolds." />
+          <Chapter id="p-title" title="How a project unfolds." />
           <Reveal>
             <p className="max-w-3xl text-lg text-paper/75">
               Nine steps, and you’ll always know which one we’re on. Weeks shown are for The Foundation; The Alignment runs about 10 weeks and The Mandate about 20, with the same steps.
             </p>
           </Reveal>
-          <ol className="flex flex-col">
-            <li aria-hidden className="hidden grid-cols-12 gap-6 border-b border-paper/30 pb-3 text-xs font-medium tracking-widest text-paper/50 uppercase lg:grid">
-              <span className="col-span-4">Step</span>
-              <span className="col-span-3">I do</span>
-              <span className="col-span-2">You do</span>
-              <span className="col-span-3">You get</span>
-            </li>
-            {b.process.map((s, i) => (
-              <li key={s.title}>
-                <Reveal delay={Math.min(i, 4) * 0.05} y={10} className="grid gap-3 border-b border-paper/15 py-6 lg:grid-cols-12 lg:gap-6">
-                  <div className="flex items-baseline gap-4 lg:col-span-4">
-                    <span className="text-3xl text-paper/40">{String(i + 1).padStart(2, "0")}</span>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xl">{s.title}</span>
-                      {s.when && <span className="text-sm text-paper/55">{s.when}</span>}
-                    </div>
-                  </div>
-                  <p className="text-paper/80 lg:col-span-3">{s.body}</p>
-                  {s.you && (
-                    <p className="text-sm text-paper/70 lg:col-span-2">
-                      <span className="text-paper/45 lg:hidden">You do: </span>
-                      {s.you}
-                    </p>
-                  )}
-                  {s.get && (
-                    <p className="text-sm text-paper/70 lg:col-span-3">
-                      <span className="text-paper/45 lg:hidden">You get: </span>
-                      {s.get}
-                    </p>
-                  )}
-                </Reveal>
-              </li>
-            ))}
-          </ol>
+          <ProcessTabs steps={b.process} />
           <Reveal>
             <p className="text-paper/70">
               Every Friday, you get a written update: what’s done, what’s next and anything I need from you. After the design step, you can stop if the direction isn’t right.
@@ -230,13 +190,19 @@ export default async function BusinessPage() {
 
         {/* Guarantees */}
         <section id="guarantees" aria-labelledby="g-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="06" label="Guarantees" id="g-title" title="What you can count on." />
-          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <Chapter id="g-title" title="What you can count on." />
+          {/* Accordion, like the footer on phones: tap a promise to read it */}
+          <ul className="flex flex-col border-t border-paper/15">
             {b.guarantees.map((g, i) => (
-              <li key={g.title}>
-                <Reveal delay={(i % 3) * 0.08} y={14} className="flex flex-col gap-3 border-t border-paper/30 pt-5">
-                  <span className="text-xl">{g.title}</span>
-                  <span className="text-sm text-paper/65">{g.body}</span>
+              <li key={g.title} className="border-b border-paper/15">
+                <Reveal delay={Math.min(i, 4) * 0.05} y={10}>
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg md:text-xl">
+                      {g.title}
+                      <ChevronDown aria-hidden className="size-5 shrink-0 text-paper/60 transition-transform duration-200 ease-in-out group-open:rotate-180" />
+                    </summary>
+                    <p className="max-w-3xl pb-6 text-paper/70">{g.body}</p>
+                  </details>
                 </Reveal>
               </li>
             ))}
@@ -245,11 +211,11 @@ export default async function BusinessPage() {
 
         {/* Work */}
         <section id="work" aria-labelledby="c-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="07" label="Work" id="c-title" title="Work that’s already working." />
-          <ul className="grid gap-5 lg:grid-cols-3">
+          <Chapter id="c-title" title="Work that’s already working." />
+          <ul className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-4 overflow-x-auto px-gutter pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
             {b.caseStudies.map((c, i) => (
-              <li key={c.name}>
-                <Reveal delay={i * 0.08} className="flex h-full flex-col gap-5 rounded-panel border border-paper/15 p-8 transition duration-500 hover:border-paper/50">
+              <li key={c.name} className="w-4/5 shrink-0 snap-start sm:w-3/5 lg:w-auto">
+                <Reveal delay={i * 0.08} margin="0px 0px -80px 0px" className="flex h-full flex-col gap-5 rounded-panel border border-paper/15 p-8 transition duration-500 hover:border-paper/50">
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-medium tracking-widest text-paper/60 uppercase">{c.industry}</span>
                     <h3 className="text-3xl">{c.name}</h3>
@@ -283,13 +249,13 @@ export default async function BusinessPage() {
 
         {/* Add-ons */}
         <section id="addons" aria-labelledby="a-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="08" label="Add-ons" id="a-title" title="Add what you need." />
+          <Chapter id="a-title" title="Add what you need." />
           <AddOns addons={b.addons} />
         </section>
 
         {/* FAQ */}
         <section id="faq" aria-labelledby="f-title" className="flex scroll-mt-24 flex-col gap-10">
-          <Chapter n="09" label="Questions" id="f-title" title="Before you ask." />
+          <Chapter id="f-title" title="Before you ask." />
           <Reveal>
             <Faq items={b.faqs} dark />
           </Reveal>
@@ -297,7 +263,7 @@ export default async function BusinessPage() {
 
         {/* Inquiry */}
         <section id="inquire" aria-labelledby="i-title" className="flex scroll-mt-24 flex-col gap-12">
-          <Chapter n="10" label="Begin" id="i-title" title="Tell me what’s not working." />
+          <Chapter id="i-title" title="Tell me what’s not working." />
           <div className="grid gap-12 lg:grid-cols-12">
             <Reveal className="flex flex-col gap-8 lg:col-span-4">
               <div className="flex flex-col gap-4">

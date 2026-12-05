@@ -50,7 +50,7 @@ export function Bundles({
         value={line}
         onValueChange={(v) => setLine(v as Line)}
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-4 overflow-x-auto px-gutter pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {bundles.map((b, i) => {
           const lit = !!b.popular;
           return (
@@ -59,9 +59,9 @@ export function Bundles({
               key={i}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
+              viewport={{ once: true, margin: "0px 0px -80px 0px" }}
               transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1], delay: i * 0.12 }}
-              className="h-full transition duration-500 ease-soft hover:-translate-y-1.5"
+              className="h-full w-4/5 shrink-0 snap-start transition duration-500 ease-soft sm:w-3/5 lg:w-auto lg:hover:-translate-y-1.5"
             >
               {/* React Bits PixelCard: pixels frame the card (faded toward the middle so the text stays clear) */}
               <PixelCard

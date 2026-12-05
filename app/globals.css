@@ -525,3 +525,8 @@
   from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
   to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
 }
+
+/* Accordions built on <details>: no default triangle (Safari still draws one without this) */
+summary::-webkit-details-marker {
+  display: none;
+}

@@ -42,9 +42,9 @@ export function BusinessBand({ site }: { site: SiteContent }) {
   const addOns = addOnLine(site);
   const timeline = timelineLine(site);
   const highlights = [
-    ...(price ? [{ icon: <Wallet aria-hidden className="size-6" strokeWidth={1.5} />, title: `Starts at ${price}`, body: "Design + build. All from scratch.", w: "w-42" }] : []),
-    ...(addOns ? [{ icon: <PackagePlus aria-hidden className="size-6" strokeWidth={1.5} />, title: "Add-ons", body: addOns, w: "w-49" }] : []),
-    ...(timeline ? [{ icon: <CalendarClock aria-hidden className="size-6" strokeWidth={1.5} />, title: "Timeline", body: timeline, w: "w-40" }] : []),
+    ...(price ? [{ icon: <Wallet aria-hidden className="size-6" strokeWidth={1.5} />, title: `Starts at ${price}`, body: "Design + build. All from scratch.", w: "lg:w-42" }] : []),
+    ...(addOns ? [{ icon: <PackagePlus aria-hidden className="size-6" strokeWidth={1.5} />, title: "Add-ons", body: addOns, w: "lg:w-49" }] : []),
+    ...(timeline ? [{ icon: <CalendarClock aria-hidden className="size-6" strokeWidth={1.5} />, title: "Timeline", body: timeline, w: "lg:w-40" }] : []),
   ];
 
   return (
@@ -67,12 +67,12 @@ export function BusinessBand({ site }: { site: SiteContent }) {
                 operated by me.
               </p>
             </div>
-            <ul className="flex flex-wrap gap-8.5">
+            <ul className="grid grid-cols-3 gap-3 sm:gap-6 lg:flex lg:gap-8.5">
               {highlights.map((h) => (
-                <li key={h.title} className={`flex flex-col gap-4 ${h.w}`}>
+                <li key={h.title} className={`flex min-w-0 flex-col gap-3 md:gap-4 ${h.w}`}>
                   {h.icon}
                   <span className="flex flex-col gap-2">
-                    <span className="text-sm">{h.title}</span>
+                    <span className="text-xs sm:text-sm">{h.title}</span>
                     <span className="text-xs text-on-dark-muted">{h.body}</span>
                   </span>
                 </li>
