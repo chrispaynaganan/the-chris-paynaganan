@@ -274,7 +274,11 @@ export function Header({
         {/* Phones: search and briefcase share a glass pill, the menu sits in its own glass circle */}
         <div className="flex items-center gap-3 md:gap-8">
           <div className="relative isolate flex h-11 items-center gap-5 rounded-full px-4 md:h-auto md:gap-8 md:px-0">
-            <span className="absolute inset-0 md:hidden">
+            {/* Glass behind the icons: it must never catch the taps meant for them */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -z-10 md:hidden"
+            >
               <GlassFill dark={dark} />
             </span>
             <button
