@@ -12,7 +12,7 @@ export function PassportSection({ stamps, id = "passport" }: { stamps: PassportS
             My design passport
           </h2>
           <p className="max-w-xl text-lg text-body">
-            A stamp for every area I’ve designed or built in. The dashed ones are where I’d like to go next.
+            A stamp for every area I’ve designed or built in. The faded ones are where I’d like to go next.
           </p>
         </div>
         <span className="text-sm font-medium">

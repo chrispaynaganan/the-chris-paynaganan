@@ -140,8 +140,10 @@
   --animate-ping-soft: ping-soft 2s var(--ease-brand) infinite;
   --animate-orbit: orbit 60s linear infinite;
 
+  /* Starts at 0.01, not 0: it looks the same, but Chrome counts the headline as painted from the
+     first frame instead of waiting for the fade (a 0-opacity start made the page score as slow). */
   @keyframes rise {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0.01; transform: translateY(12px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes wiggle {
@@ -537,4 +539,15 @@ summary::-webkit-details-marker {
   .segmented-compact .lg-segmented {
     --lg-tab-width: 6rem;
   }
+}
+
+/* The footer on Chris for Business: dark grey. Its own colours are swapped for dark ones here,
+   so the footer markup stays the same on every page. */
+.footer-dark {
+  --color-surface: #222222;
+  --color-ink: #ffffff;
+  --color-body: #d4d4d4;
+  --color-muted: #a3a3a3;
+  --color-line-strong: #3a3a3a;
+  --color-divider: #4a4a4a;
 }

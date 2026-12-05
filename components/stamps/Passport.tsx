@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import type { PassportStamp } from "@/types/content";
-import { StampMark } from "./StampMark";
+import { StampMark, hasArtwork } from "./StampMark";
 
 const tilts = [-7, 4, -3, 6, -5, 3, -2, 5, -4, 2];
 
@@ -13,7 +13,8 @@ export function Passport({ stamps, compact = false }: { stamps: PassportStamp[];
   return (
     <ul className={compact ? "grid grid-cols-3 gap-4 sm:grid-cols-4" : "grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-5"}>
       {stamps.map((s, i) => {
-        const tilt = tilts[i % tilts.length];
+        // Chris's artwork is already tilted; only the drawn stamps get a tilt here
+        const tilt = hasArtwork(s.id) ? 0 : tilts[i % tilts.length];
         return (
           <li key={s.id} className="flex flex-col items-center gap-3 text-center">
             <div className="relative w-full max-w-40">

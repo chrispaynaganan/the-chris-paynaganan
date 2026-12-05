@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { TabBar } from "glisse";
+import { LazyTabBar } from "@/components/ui/LazyGlass";
 import { Images, Search, User } from "lucide-react";
 import { useSitePath } from "./useSitePath";
 
@@ -24,7 +24,7 @@ export function MobileTabBar() {
   if (pathname.startsWith("/projects")) return null;
   return (
     <div style={{ viewTransitionName: "tab-bar" }} className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 md:hidden">
-      <TabBar aria-label="Main" items={items} value={current(pathname)} link={Link} />
+      <LazyTabBar aria-label="Main" items={items} value={current(pathname)} link={Link} />
     </div>
   );
 }

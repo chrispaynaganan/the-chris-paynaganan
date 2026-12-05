@@ -11,6 +11,7 @@ export function Shot({
   big,
   eager,
   highPriority,
+  sizes,
 }: {
   shot: Screenshot;
   name?: string;
@@ -19,9 +20,10 @@ export function Shot({
   big?: boolean;
   eager?: boolean;
   highPriority?: boolean;
+  sizes?: string;
 }) {
   if (shot.src) {
-    return <ShotImage src={shot.src} alt={`${name ?? ""} ${shot.label}`.trim()} className={className} eager={eager} highPriority={highPriority} />;
+    return <ShotImage src={shot.src} alt={`${name ?? ""} ${shot.label}`.trim()} className={className} eager={eager} highPriority={highPriority} sizes={sizes} />;
   }
   return (
     <div className={cn("flex flex-col items-center justify-center gap-2 p-5 text-center", alt ? "bg-placeholder-alt" : "bg-placeholder", className)}>

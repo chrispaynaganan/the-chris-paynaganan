@@ -230,12 +230,17 @@ export async function getLegal(key: "privacy" | "terms"): Promise<LegalDoc> {
 }
 
 /** Every stamp, earned ones first (with the projects that earned them), then open slots. */
+// Stamps that count as another one: marketplace projects are stamped E-commerce
+const stampAlias: Record<string, string> = { marketplace: "ecommerce" };
+const stampIds = (p: Project) => p.stamps.map((id) => stampAlias[id] ?? id);
+
 export async function getPassport(): Promise<PassportStamp[]> {
   const [all, defs] = await Promise.all([getProjects(), loadStampDefs()]);
   const earned: PassportStamp[] = [];
   const open: PassportStamp[] = [];
   for (const def of defs) {
-    const hits = all.filter((p) => p.stamps.includes(def.id));
+    if (stampAlias[def.id]) continue;
+    const hits = all.filter((p) => stampIds(p).includes(def.id));
     if (hits.length) {
       earned.push({ ...def, earned: true, year: Math.min(...hits.map((p) => p.year)), projects: hits.map((p) => ({ slug: p.slug, name: p.name })) });
     } else {
@@ -247,5 +252,5 @@ export async function getPassport(): Promise<PassportStamp[]> {
 
 export async function getStampsFor(project: Project): Promise<PassportStamp[]> {
   const passport = await getPassport();
-  return passport.filter((s) => s.earned && project.stamps.includes(s.id));
+  return passport.filter((s) => s.earned && stampIds(project).includes(s.id));
 }

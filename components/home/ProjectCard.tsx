@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, LockKeyhole, Share } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Project } from "@/types/content";
 import { Shot } from "@/components/project/Shot";
-import { ShareDialog } from "@/components/project/ShareDialog";
+
+// Loaded the first time someone taps Share, so the page doesn't build a dialog for every card up front
+const ShareDialog = dynamic(() => import("@/components/project/ShareDialog").then((m) => m.ShareDialog), { ssr: false });
 
 const SITE = "https://www.chrispaynaganan.com";
 
 const PREVIEW_MS = 1500;
+
+/** How wide a card's photo shows: 2 columns on phones, 3 on tablets, 4 on wide screens. */
+const CARD_SIZES = "(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 46vw";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [slide, setSlide] = useState(0);
@@ -19,12 +26,29 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   const [sharing, setSharing] = useState(false);
   const reduce = useReducedMotion();
   const count = project.screenshots.length;
-  const go = (d: number) => setSlide((s) => (s + d + count) % count);
+  // Only the screenshots someone is about to see are on the page: the first one, then the rest
+  // once the card is hovered, touched or flipped. Keeps the page light while it loads.
+  const [warm, setWarm] = useState(false);
+  const go = (d: number) => {
+    setWarm(true);
+    setSlide((s) => (s + d + count) % count);
+  };
   const href = `/projects/${project.slug}`;
+  // The project page loads when someone shows interest in the card (hover, touch, keyboard focus)
+  // rather than for every card on screen as the homepage opens, which kept the phone busy while loading.
+  const router = useRouter();
+  const prefetched = useRef(false);
+  const prefetch = () => {
+    if (prefetched.current) return;
+    prefetched.current = true;
+    router.prefetch(href);
+  };
   const hoverDelay = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Phones have no arrows: a sideways swipe on the photo flips through the screenshots instead
   const touchX = useRef<number | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
+    setWarm(true);
+    prefetch();
     touchX.current = e.touches[0]?.clientX ?? null;
   };
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -44,6 +68,8 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   }, [previewing, reduce, count]);
 
   const startPreview = () => {
+    setWarm(true);
+    prefetch();
     hoverDelay.current = setTimeout(() => setPreviewing(true), 450);
   };
   const stopPreview = () => {
@@ -55,7 +81,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   }, []);
 
   return (
-    <article className="group relative flex flex-col" data-index={index} onMouseEnter={startPreview} onMouseLeave={stopPreview}>
+    <article className="group relative flex flex-col" data-index={index} onMouseEnter={startPreview} onMouseLeave={stopPreview} onFocus={prefetch}>
       <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="relative aspect-square overflow-hidden rounded-2xl bg-placeholder md:rounded-3xl xl:rounded-panel">
         {/* Same name as the hero on the project page, so this thumbnail morphs into it */}
         <ViewTransition name={`shot-${project.slug}`} share="morph" default="none">
@@ -78,22 +104,26 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               </div>
             )}
             <div className="relative h-full transition-transform duration-300 ease-in-out group-hover:scale-103">
-              {project.screenshots.map((s, i) => (
-                <Shot
-                  key={s.label}
-                  shot={s}
-                  name={project.name}
-                  alt={i % 2 === 1}
-                  // the first screenshot of the first row is on screen when the page opens
-                  eager={i === 0 && index < 4}
-                  highPriority={i === 0 && index === 0}
-                  className={cn("absolute inset-0 transition-opacity duration-700 ease-soft", i === slide ? "opacity-100" : "opacity-0")}
-                />
-              ))}
+              {project.screenshots.map((s, i) =>
+                i === 0 || warm ? (
+                  <Shot
+                    key={s.label}
+                    shot={s}
+                    name={project.name}
+                    alt={i % 2 === 1}
+                    // the first row on phones is on screen when the page opens; further cards load as they near the screen
+                    eager={i === 0 && index < 2}
+                    // both cards in the first row on phones; one of them is the largest image on screen
+                    highPriority={i === 0 && index < 2}
+                    sizes={CARD_SIZES}
+                    className={cn("absolute inset-0 transition-opacity duration-700 ease-soft", i === slide ? "opacity-100" : "opacity-0")}
+                  />
+                ) : null,
+              )}
             </div>
           </div>
         </ViewTransition>
-        <Link href={href} transitionTypes={["nav-forward"]} className="absolute inset-0" tabIndex={-1} aria-hidden />
+        <Link href={href} prefetch={false} transitionTypes={["nav-forward"]} className="absolute inset-0" tabIndex={-1} aria-hidden />
         {/* Share, where a travel site puts its heart: one tap to pass the project on */}
         <button
           type="button"
@@ -135,7 +165,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         )}
       </div>
       {/* Phones: name, then dates under it (two columns leave no room side by side) */}
-      <Link href={href} transitionTypes={["nav-forward"]} className="flex flex-col gap-0.5 px-1 pt-2.5 xl:gap-1 xl:px-2.5 xl:pt-4">
+      <Link href={href} prefetch={false} transitionTypes={["nav-forward"]} className="flex flex-col gap-0.5 px-1 pt-2.5 xl:gap-1 xl:px-2.5 xl:pt-4">
         <span className="flex flex-col gap-0.5 xl:flex-row xl:items-baseline xl:justify-between xl:gap-2">
           <span className="text-base font-medium decoration-transparent underline-offset-4 transition group-hover:underline group-hover:decoration-ink xl:text-lg">{project.name}</span>
           <span className="shrink-0 text-xs text-muted xl:text-sm xl:text-ink">{project.years}</span>
@@ -143,13 +173,15 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         <span className="text-xs text-body xl:text-sm">{project.kind}</span>
         <span className="text-xs text-muted italic xl:text-sm">{project.roleShort}</span>
       </Link>
-      <ShareDialog
-        open={sharing}
-        onClose={() => setSharing(false)}
-        url={`${SITE}/projects/${project.slug}`}
-        title={project.name}
-        subtitle={`${project.kind} · ${project.years}`}
-      />
+      {sharing && (
+        <ShareDialog
+          open
+          onClose={() => setSharing(false)}
+          url={`${SITE}/projects/${project.slug}`}
+          title={project.name}
+          subtitle={`${project.kind} · ${project.years}`}
+        />
+      )}
     </article>
   );
 }

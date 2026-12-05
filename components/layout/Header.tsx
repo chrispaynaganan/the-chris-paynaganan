@@ -5,13 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Menu as GlassMenu } from "glisse";
+import { LazyMenu as GlassMenu } from "@/components/ui/LazyGlass";
 import { Folder, Menu as MenuIcon, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useSearchDock } from "@/components/home/SearchDock";
 import { GlassFill } from "@/components/ui/Glass";
 import { SearchSuggestions } from "@/components/home/SearchSuggestions";
-import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSitePath } from "./useSitePath";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -49,24 +48,6 @@ function usePastHero(pathname: string) {
     };
   }, [pathname]);
   return past;
-}
-
-/** React Bits GradualBlur behind the sticky header, only once the page has scrolled. */
-function NavBlur({ on, tint }: { on: boolean; tint: string }) {
-  return (
-    <GradualBlur
-      position="top"
-      target="parent"
-      height="calc(100% + 3rem)"
-      strength={3}
-      layers={8}
-      curve="bezier"
-      exponential
-      tint={tint}
-      zIndex={-1}
-      style={{ "--gradual-blur-reveal": on ? 1 : 0 } as React.CSSProperties}
-    />
-  );
 }
 
 /** Phones only: the links that don't fit, in a glass menu. */
@@ -204,29 +185,20 @@ export function Header({
     <header
       style={{ viewTransitionName: "site-header" }}
       data-theme={dark ? "dark" : undefined}
+      // Solid at the top of the page, frosted glass once the page scrolls under it. The blur sits on
+      // the header itself: its view-transition name stops a layer inside it from blurring the page.
       className={cn(
         "sticky top-0 z-30 transition-colors duration-300",
         dark ? "text-paper" : "text-ink",
-        dark && !scrolled && "bg-ink",
-        !dark && !scrolled && "bg-paper",
+        scrolled
+          ? dark
+            ? "bg-ink/70 backdrop-blur-xl backdrop-saturate-150"
+            : "bg-paper/70 backdrop-blur-xl backdrop-saturate-150"
+          : dark
+            ? "bg-ink"
+            : "bg-paper",
       )}
     >
-      <NavBlur
-        on={scrolled}
-        tint={
-          dark
-            ? "color-mix(in srgb, var(--color-ink) 92%, transparent)"
-            : "color-mix(in srgb, var(--color-paper) 92%, transparent)"
-        }
-      />
-      {/* Past the hero: a soft shadow fades in and the bar tightens a little */}
-      <span
-        aria-hidden
-        className={cn(
-          "shadow-float pointer-events-none absolute inset-0 -z-10 transition-opacity duration-200 ease-in-out",
-          compact && !dark ? "opacity-100" : "opacity-0",
-        )}
-      />
       <div
         className={cn(
           "max-w-site px-gutter mx-auto flex items-center justify-between gap-8 transition-all duration-200 ease-in-out md:justify-center",
@@ -300,8 +272,15 @@ export function Header({
               />
             </button>
             {/* On Chris for Business the briefcase becomes a folder: back to the portfolio */}
+            {/* Not prefetched as the page opens (Chris for Business is a heavy page to fetch on a
+                phone while the portfolio loads); it starts loading when the icon is pointed at or touched,
+                and the colour reveal covers the rest of the wait. */}
             <Link
               href={dark ? "/" : "/business"}
+              prefetch={false}
+              onPointerEnter={() => router.prefetch(dark ? "/" : "/business")}
+              onTouchStart={() => router.prefetch(dark ? "/" : "/business")}
+              onFocus={() => router.prefetch(dark ? "/" : "/business")}
               aria-label={dark ? "Back to the portfolio" : "Chris for Business"}
               onClick={switchSite}
               className="flex size-6 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"

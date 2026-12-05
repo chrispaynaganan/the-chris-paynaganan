@@ -227,10 +227,10 @@ export default async function BusinessPage() {
             ))}
           </ul>
           {quote && (
-            <Reveal className="flex flex-col gap-4 rounded-panel bg-paper p-10 text-ink md:p-14">
+            <Reveal className="flex flex-col gap-4 rounded-panel bg-ink-soft p-10 text-paper md:p-14">
               <p className="max-w-4xl text-2xl md:text-3xl">“{quote.quote}”</p>
               <span className="text-sm font-medium">
-                {quote.name} · <span className="font-normal text-muted">{quote.title}</span>
+                {quote.name} · <span className="font-normal text-paper/60">{quote.title}</span>
               </span>
             </Reveal>
           )}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import { getProjects, getSite } from "@/lib/content";
 import { HostPhoto } from "@/components/layout/HostPhoto";
 import { ProjectExplorer } from "@/components/home/ProjectExplorer";
@@ -34,26 +34,36 @@ export default async function HomePage() {
           }
         />
 
-        <Reveal y={12} duration={0.5}>
-          <section aria-labelledby="host-teaser" className="flex max-w-2xl flex-col gap-5 rounded-panel border border-host-line bg-paper p-4 sm:flex-row sm:items-center">
-            <HostPhoto src={site.photoUrl} name={site.name} className="size-24" />
-            <div className="flex min-w-0 flex-1 flex-col gap-6">
-              <div className="flex flex-col gap-4">
-                <h2 id="host-teaser" className="text-xl font-medium tracking-tight">
-                  Meet your designer
-                </h2>
-                <p className="text-host-text">{site.hostTeaser}</p>
+        {/* Each Suspense boundary below hydrates on its own, so the phone wakes the page up in
+            short bursts instead of one long freeze. Nothing here suspends: the HTML is all sent up front. */}
+        <Suspense>
+          <Reveal y={12} duration={0.5}>
+            <section aria-labelledby="host-teaser" className="flex max-w-2xl flex-col gap-5 rounded-panel border border-host-line bg-paper p-4 sm:flex-row sm:items-center">
+              <HostPhoto src={site.photoUrl} name={site.name} className="size-24" />
+              <div className="flex min-w-0 flex-1 flex-col gap-6">
+                <div className="flex flex-col gap-4">
+                  <h2 id="host-teaser" className="text-xl font-medium tracking-tight">
+                    Meet your designer
+                  </h2>
+                  <p className="text-host-text">{site.hostTeaser}</p>
+                </div>
+                <Link href="/about" className="link-grow self-start text-sm font-medium">
+                  Read my story
+                </Link>
               </div>
-              <Link href="/about" className="link-grow self-start text-sm font-medium">
-                Read my story
-              </Link>
-            </div>
-          </section>
-        </Reveal>
+            </section>
+          </Reveal>
+        </Suspense>
 
-        <HowIWork site={site} />
-        <Reviews projects={projects} site={site} />
-        <BusinessBand site={site} />
+        <Suspense>
+          <HowIWork site={site} />
+        </Suspense>
+        <Suspense>
+          <Reviews projects={projects} site={site} />
+        </Suspense>
+        <Suspense>
+          <BusinessBand site={site} />
+        </Suspense>
       </main>
     </ViewTransition>
   );

@@ -2,6 +2,29 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 import type { PassportStamp } from "@/types/content";
 
+/**
+ * Stamp artwork drawn by Chris (public/stamps), by stamp id. A stamp without one here falls back to
+ * the drawn ink stamp below. Add "law" or "journalism" as niches in Studio and they pick these up.
+ */
+const artwork: Record<string, string> = {
+  saas: "/stamps/saas.webp",
+  healthcare: "/stamps/healthcare.webp",
+  maritime: "/stamps/maritime.webp",
+  coaching: "/stamps/coaching.webp",
+  voice: "/stamps/voice.webp",
+  creative: "/stamps/creative.webp",
+  portfolio: "/stamps/creative.webp",
+  fitness: "/stamps/fitness.webp",
+  accounting: "/stamps/accounting.webp",
+  education: "/stamps/education.webp",
+  ecommerce: "/stamps/ecommerce.webp",
+  journalism: "/stamps/journalism.webp",
+  law: "/stamps/law.webp",
+};
+
+/** Whether this stamp uses Chris's artwork (already tilted, so it isn't rotated again). */
+export const hasArtwork = (id: string) => id in artwork;
+
 function splitLabel(label: string) {
   const words = label.toUpperCase().split(" ");
   if (label.length <= 10 || words.length === 1) return [words.join(" ")];
@@ -17,6 +40,24 @@ export function StampMark({ stamp, className, decorative = false }: { stamp: Pas
   const earned = stamp.earned;
   const bottom = earned ? String(stamp.year) : "NEXT STOP";
   const dash = earned ? undefined : "6 6";
+
+  // Chris's artwork: full colour once earned; a faded grey ghost while it's still a next stop
+  const art = artwork[stamp.id];
+  if (art) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- static artwork, sized by its container
+      <img
+        src={art}
+        alt={decorative ? "" : earned ? `${stamp.label} stamp, first earned ${stamp.year}` : `${stamp.label}: not stamped yet`}
+        aria-hidden={decorative || undefined}
+        width={480}
+        height={480}
+        loading="lazy"
+        draggable={false}
+        className={cn("aspect-square w-full object-contain", !earned && "opacity-35 grayscale", className)}
+      />
+    );
+  }
 
   return (
     <svg

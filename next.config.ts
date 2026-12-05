@@ -7,9 +7,10 @@ const nextConfig: NextConfig = {
   // NDA screenshots sit in /private and are read by app/nda/[slug]/[file]/route.ts
   outputFileTracingIncludes: { "/nda/[slug]/[file]": ["./private/**/*"], "/files/[slug]/[file]": ["./private/**/*"] },
   experimental: {
-    // Put the (small, Tailwind) stylesheet straight into the page instead of a separate
-    // render-blocking request. Most visitors are first-timers, so this paints sooner.
-    inlineCss: true,
+    // Off on purpose: inlining put the whole stylesheet into every page twice (once as CSS,
+    // once inside Next's page data), tripling the homepage HTML to ~490 KB. A separate, cached
+    // stylesheet scored better on phones in Lighthouse.
+    inlineCss: false,
   },
   // Addresses from the old site, sent to where that content lives now
   async redirects() {

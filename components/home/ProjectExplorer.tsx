@@ -184,9 +184,11 @@ export function ProjectExplorer({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease, layout: { duration: 0.3, ease } }}
             >
-              {/* First time on screen: rises 16px, staggered 60ms across each row */}
+              {/* First time on screen: rises 16px, staggered 60ms across each row. The first four are
+                  already on screen when the page opens, so they show straight away instead of waiting
+                  for JavaScript (one of their photos is the largest thing on screen). */}
               <motion.div
-                initial={reduce || revealed.has(p.slug) ? false : { opacity: 0, y: 16 }}
+                initial={reduce || i < 4 || revealed.has(p.slug) ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.4, ease, delay: (i % cols) * 0.06 }}
