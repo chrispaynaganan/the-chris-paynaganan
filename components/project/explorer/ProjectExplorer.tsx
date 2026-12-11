@@ -205,9 +205,9 @@ export function ProjectExplorer({
     const current = !menu && !about;
     return (
       <>
-        <MenuBarMenu id={`menu-story-${kind}`} title="Story" titleClassName={titleClassName} current={current && view !== "screens"} entries={storyEntries} {...menuProps("story")} />
-        <MenuBarMenu id={`menu-screens-${kind}`} title="Screens" titleClassName={titleClassName} current={current && view === "screens"} entries={screenEntries} {...menuProps("screens")} />
-        <MenuBarMenu id={`menu-docs-${kind}`} title="Docs" titleClassName={titleClassName} alignEnd={kind === "touch"} entries={docsEntries} {...menuProps("docs")} />
+        <MenuBarMenu portal={kind === "bar"} id={`menu-story-${kind}`} title="Story" titleClassName={titleClassName} current={current && view !== "screens"} entries={storyEntries} {...menuProps("story")} />
+        <MenuBarMenu portal={kind === "bar"} id={`menu-screens-${kind}`} title="Screens" titleClassName={titleClassName} current={current && view === "screens"} entries={screenEntries} {...menuProps("screens")} />
+        <MenuBarMenu portal={kind === "bar"} id={`menu-docs-${kind}`} title="Docs" titleClassName={titleClassName} alignEnd={kind === "touch"} entries={docsEntries} {...menuProps("docs")} />
         <button
           ref={kind === "bar" ? detailsBarRef : detailsTouchRef}
           type="button"
@@ -223,6 +223,72 @@ export function ProjectExplorer({
           Details
         </button>
       </>
+    );
+  };
+
+  // The right of the desktop bar, drawn twice (see the bar below): "ink" holds the words and icons
+  // that invert, "colour" the dot and the visit button. Each leaves the other's parts invisible,
+  // so both lay out the same.
+  const barRight = (layer: "ink" | "colour") => {
+    const ink = layer === "ink";
+    return (
+      <div className="text-caption flex items-center gap-0.5">
+        <span className={cn("flex items-center gap-2 px-1.5 whitespace-nowrap", !ink && "text-transparent")}>
+          {locked ? (
+            <>
+              <LockKeyhole aria-hidden className={cn("size-3.5", !ink && "invisible")} />
+              Under NDA
+            </>
+          ) : (
+            <>
+              <span className={cn("flex", ink && "invisible")}>
+                {project.status === "live" ? <LiveDot className="size-1.5" /> : <span aria-hidden className={cn("size-1.5 rounded-full", toneDot[status.tone])} />}
+              </span>
+              <span aria-hidden={!ink || undefined}>{status.label}</span>
+            </>
+          )}
+        </span>
+        {/* The dates live in Details here: the bar has no room for them beside the notch */}
+        {ink ? (
+          <>
+            <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+              <Share aria-hidden strokeWidth={1.75} className="size-4" />
+            </button>
+            <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
+              <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
+            </Link>
+            <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
+              <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
+            </Link>
+          </>
+        ) : (
+          // Spacers the size of share, previous and next
+          <span aria-hidden className="flex gap-0.5">
+            <span className="w-8" />
+            <span className="w-7" />
+            <span className="w-7" />
+          </span>
+        )}
+        {primary &&
+          !locked &&
+          (ink ? (
+            <span aria-hidden className="invisible ml-0.5 flex h-7 items-center gap-1.5 px-3 whitespace-nowrap">
+              {primary.short}
+              <ArrowUpRight strokeWidth={1.75} className="size-3.5" />
+            </span>
+          ) : (
+            <a
+              href={primary.href}
+              target="_blank"
+              rel="noopener"
+              className="bg-notch text-paper hover:bg-ink-soft pointer-events-auto ml-0.5 flex h-7 items-center gap-1.5 rounded-full px-3 whitespace-nowrap transition duration-150 active:scale-97"
+            >
+              {primary.short}
+              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+      </div>
     );
   };
 
@@ -252,11 +318,13 @@ export function ProjectExplorer({
 
   return (
     <>
-      {/* ===== Desktop: the menu bar on both sides of the notch ===== */}
-      <div
-        data-project-menus
-        className="border-line bg-paper/85 menubar:flex fixed inset-x-0 top-0 z-29 hidden h-12 items-center justify-between gap-4 border-b px-4 backdrop-blur-xl"
-      >
+      {/* ===== Desktop: the menu bar on both sides of the notch =====
+           No bar of its own: the page blurs under it (the header's gradual blur, as on every page),
+           and its words and icons invert against what's behind them (mix-blend-difference on white
+           text), so they read over white and over dark screenshots alike. The status dot and the
+           visit button keep their colours, so they're drawn in a second, ordinary layer laid out
+           exactly like the first. Menus open on the page itself (see MenuBarMenu's portal). */}
+      <div data-project-menus className="text-paper menubar:flex fixed inset-x-0 top-0 z-29 hidden h-12 items-center justify-between gap-4 px-4 mix-blend-difference">
         <nav aria-label={`${project.name} menu`} className="flex min-w-0 items-center gap-0.5">
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(menuTitleClass, "px-2 active:scale-97")}>
             <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
@@ -266,50 +334,9 @@ export function ProjectExplorer({
           </span>
           {!locked && menus("bar")}
         </nav>
-
-        <div className="text-caption flex items-center gap-0.5">
-          <span className="flex items-center gap-2 px-1.5 whitespace-nowrap">
-            {locked ? (
-              <>
-                <LockKeyhole aria-hidden className="size-3.5" />
-                Under NDA
-              </>
-            ) : (
-              <>
-                {project.status === "live" ? (
-                  <LiveDot className="size-1.5" />
-                ) : (
-                  <span aria-hidden className={cn("size-1.5 rounded-full", toneDot[status.tone])} />
-                )}
-                {status.label}
-              </>
-            )}
-          </span>
-          {/* The dates live in Details here: the bar has no room for them beside the notch */}
-          <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
-            <Share aria-hidden strokeWidth={1.75} className="size-4" />
-          </button>
-          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
-            <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
-          </Link>
-          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
-            <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
-          </Link>
-          {primary && !locked && (
-            <a
-              href={primary.href}
-              target="_blank"
-              rel="noopener"
-              className="bg-notch text-paper hover:bg-ink-soft ml-0.5 flex h-7 items-center gap-1.5 rounded-full px-3 whitespace-nowrap transition duration-150 active:scale-97"
-            >
-              {primary.short}
-              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-        </div>
+        {barRight("ink")}
       </div>
-
+      <div className="menubar:flex pointer-events-none fixed inset-x-0 top-0 z-29 hidden h-12 items-center justify-end px-4">{barRight("colour")}</div>
 
       {/* ===== Phones (Figma "Portfolio", iPhone frame): back, name, status and dates, share and
            visit, fixed where the logo and search sit on other pages.
