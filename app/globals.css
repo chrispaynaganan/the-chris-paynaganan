@@ -263,6 +263,15 @@
   mask-image: radial-gradient(ellipse 42% 46% at 38% 50%, transparent 55%, #000 100%);
 }
 
+/* Under a dark Story stage the page is the stage's colour too, so there's no white strip between
+   the stage and the dark footer (desktop only: smaller screens show the white layout) */
+@media (min-width: 80rem) {
+  html:has([data-stage="dark"]),
+  body:has([data-stage="dark"]) {
+    background-color: var(--color-stage);
+  }
+}
+
 /* …and no hard edge where the wall's box starts on the left or ends at the bottom */
 .wall-edge {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to top, transparent, #000 16%);

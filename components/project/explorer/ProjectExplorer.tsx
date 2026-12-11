@@ -551,7 +551,7 @@ export function ProjectExplorer({
                     edge to edge. The project's logo, the chapter and its text on the left, a rail
                     marking where you are, the chapters before and after it fading and blurred; the
                     wall drifts off the right edge, sharp in the middle and out of focus at the edges. */}
-                <div className={cn("menubar:block relative left-1/2 -mt-27 hidden h-svh min-h-180 w-screen -translate-x-1/2 overflow-hidden", theme.stage)}>
+                <div data-stage={darkStages.has(project.slug) ? "dark" : "light"} className={cn("menubar:block relative left-1/2 -mt-27 hidden h-svh min-h-180 w-screen -translate-x-1/2 overflow-hidden", theme.stage)}>
                   <div className="wall-edge absolute top-1/5 bottom-1/12 left-[44%] -right-2/7">
                     <DriftWall
                       items={wall}
