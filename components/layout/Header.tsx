@@ -403,9 +403,11 @@ export function Header({
               data-notch
               initial={false}
               // When the tools pill melts away, the links pill slides over to the centre (half of 105 + 15)
-              animate={{ height: expanded ? 203 : 48, x: expanded ? 60 : 0 }}
+              // A full pill (Figma: radius 30 on a 48px bar) that opens into a rounded panel for search.
+              // The radius is animated rather than a class, so it stays a true circle, not a squircle.
+              animate={{ height: expanded ? 203 : 48, x: expanded ? 60 : 0, borderRadius: expanded ? 32 : 24 }}
               transition={shape}
-              className="bg-notch text-paper relative w-134.5 overflow-hidden rounded-4xl"
+              className="bg-notch text-paper relative w-134.5 overflow-hidden"
             >
               <AnimatePresence initial={false} mode="popLayout">
                 {expanded ? (

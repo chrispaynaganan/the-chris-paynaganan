@@ -43,9 +43,9 @@ const circle =
   "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-95";
 
 /** An icon from the Figma file, at its own size */
-function Icon({ src, w, h }: { src: string; w: number; h: number }) {
+function Icon({ src, w, h, className }: { src: string; w: number; h: number; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- icons from the design, at their own size
-  return <img src={src} alt="" aria-hidden width={w} height={h} />;
+  return <img src={src} alt="" aria-hidden width={w} height={h} className={className} />;
 }
 
 const pill =
@@ -312,18 +312,23 @@ export function ProjectExplorer({
 
 
       {/* ===== Phones (Figma "Portfolio", iPhone frame): back, name, status and dates, share and
-           visit, fixed where the logo and search sit on other pages ===== */}
+           visit, fixed where the logo and search sit on other pages.
+           The name and dates sit over the page as it scrolls, so they're drawn twice: once
+           invisibly in the layer that holds the buttons and the coloured dot (what screen readers
+           and taps use), and once in white in a layer of their own that inverts against whatever
+           is behind it (mix-blend-difference): black over white, white over dark screenshots.
+           The two layers share one layout, so the dot always lands right after the name. ===== */}
       <div className="short:absolute fixed inset-x-0 top-0 z-30 md:hidden">
         <div className="safe-top-4 absolute inset-x-4 flex items-center gap-4">
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(circle, "border-notch bg-paper border")}>
             <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} />
           </Link>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 text-transparent">
             <span className="flex items-center gap-2">
               <span className="truncate font-medium">{project.name}</span>
               {statusDot}
             </span>
-            <span className="text-host-text text-xs">{project.years}</span>
+            <span className="text-xs">{project.years}</span>
           </div>
           <div className="flex items-center gap-3">
             {shareButton}
@@ -331,20 +336,37 @@ export function ProjectExplorer({
           </div>
         </div>
       </div>
+      <div aria-hidden className="short:absolute text-paper pointer-events-none fixed inset-x-0 top-0 z-30 mix-blend-difference md:hidden">
+        <div className="safe-top-4 absolute inset-x-4 flex items-center gap-4">
+          <span className="size-12 shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate font-medium">{project.name}</span>
+              <span className="size-2 shrink-0" />
+            </span>
+            <span className="text-on-dark-muted text-xs">{project.years}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="size-12 shrink-0" />
+            {visitButton && <span className="size-12 shrink-0" />}
+          </div>
+        </div>
+      </div>
 
       {/* ===== Tablets (Figma "Portfolio", iPad frame): back and name, and visit, on the navbar's row.
-           Fixed beside the two pills from 1024px; under them on narrower tablets, where there's no room ===== */}
-      <div className="lg:px-gutter lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-8.5 lg:z-30 menubar:hidden hidden items-center justify-between gap-4 md:flex">
-        <div className="pointer-events-auto flex min-w-0 items-center gap-5">
+           Fixed beside the two pills from 1024px; under them on narrower tablets, where there's no room.
+           Back and name invert against what's behind them, like the phone's name above. ===== */}
+      <div className="lg:contents menubar:hidden hidden items-center justify-between gap-4 md:flex">
+        <div className="lg:left-gutter text-paper flex min-w-0 items-center gap-5 mix-blend-difference lg:fixed lg:top-8.5 lg:z-30">
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(circle, "-ml-4.5")}>
-            <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} />
+            <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} className="invert" />
           </Link>
           {/* Stops short of the pills: they start 329px left of the middle */}
           <span title={project.name} className="truncate text-base font-medium lg:max-w-[calc(50vw-27rem)]">
             {project.name}
           </span>
         </div>
-        <div className="pointer-events-auto">{visitButton}</div>
+        {visitButton && <div className="lg:right-gutter lg:fixed lg:top-8.5 lg:z-30">{visitButton}</div>}
       </div>
 
       {/* ===== Tablets and phones: the menus, and on tablets the status, dates and share ===== */}
