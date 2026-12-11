@@ -51,6 +51,14 @@
   /* Error red that stays readable on black (Chris for Business) */
   --color-error-on-dark: #ff9b8f;
 
+  /* The navbar notch (Figma "Portfolio" navbar, Dec 2026): near-black, a lighter grey for the
+     selected tab, the search hint, and the green a suggested search lights up with. */
+  --color-notch: #1b1b1b;
+  --color-notch-raised: #393939;
+  --color-notch-hint: #838383; /* 4.5:1 on the notch */
+  --color-live: #78ff7d;
+  --color-live-text: #656565; /* 4.5:1 on --color-live */
+
 
   /* ===== Line height =====
      Every text size uses "normal" line height (Figma's Auto), not Tailwind's taller defaults. */
@@ -116,6 +124,9 @@
   --text-caption: 0.8125rem; /* 13px: legal line and fine print */
   --text-2xs: 0.625rem; /* 10px: filter chips */
   --text-2xs--line-height: normal;
+  /* 11px: rows inside the notch search (Apple's smallest size on phones) */
+  --text-mini: 0.6875rem;
+  --text-mini--line-height: normal;
   /* Home page heading (48/55) and section headings (32) */
   --text-hero: 3rem;
   --text-hero--line-height: 3.4375rem;
@@ -525,15 +536,20 @@
   background-image: linear-gradient(82.35deg, #000 0.39%, #766c6c 34.86%, #969696 49.97%, #766c6c 65.08%, #000 100.33%);
 }
 
-/* ===== "Chris for Business" reveal (components/layout/Header.tsx) =====
-   A circle of black spreads from the briefcase until it covers the screen; only then does the
-   business page load underneath. */
-.business-reveal {
-  animation: business-reveal 600ms var(--ease-brand) both;
+/* ===== The navbar notch (components/layout/Header.tsx) ===== */
+/* The outward curves where the notch meets the top of the screen, like the MacBook's camera notch */
+@utility notch-flare-l {
+  background: radial-gradient(circle at 0 100%, transparent 1.5rem, var(--color-notch) calc(1.5rem + 0.5px));
 }
-@keyframes business-reveal {
-  from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
-  to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+@utility notch-flare-r {
+  background: radial-gradient(circle at 100% 100%, transparent 1.5rem, var(--color-notch) calc(1.5rem + 0.5px));
+}
+/* Phone bars: 16px from the screen edge, clear of the notch/Dynamic Island and the home indicator */
+@utility safe-top-4 {
+  top: calc(env(safe-area-inset-top) + 1rem);
+}
+@utility safe-bottom-4 {
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
 }
 
 /* Accordions built on <details>: no default triangle (Safari still draws one without this) */

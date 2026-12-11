@@ -1,34 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { LazyMenu as GlassMenu } from "@/components/ui/LazyGlass";
-import { Folder, Menu as MenuIcon, X } from "lucide-react";
+import { Folder } from "lucide-react";
 import { cn } from "@/lib/cn";
+import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSearchDock } from "@/components/home/SearchDock";
-import { GlassFill } from "@/components/ui/Glass";
-import { SearchSuggestions } from "@/components/home/SearchSuggestions";
+import { NotchSuggestions, MobileSearchSheet } from "./NotchSearch";
+import { GooReveal } from "./GooReveal";
+import { useSiteSwitch } from "./SiteSwitch";
 import { useSitePath } from "./useSitePath";
 
-const ease = [0.2, 0.8, 0.2, 1] as const;
+/*
+ * The navbar as a notch (Figma "Portfolio", Dec 2026).
+ * Desktop (1280px+): a black notch hanging from the top edge, MacBook style. Past the hero it
+ *   shrinks to logo + icons; pointing at it or tabbing into it opens it again. Search grows it
+ *   down into a panel.
+ * Tablet (768–1279px): two floating pills, links and tools. Search merges them into one panel.
+ * Phones: logo and search on top, a tab bar and the briefcase at the bottom (MobileTabBar).
+ * Every change of shape is a spring, and the contents swap through a short blur, the way
+ * Dynamic Island does it. Under each bar a gradual blur (the scroll edge effect) softens the page,
+ * reaching 10px past the bar: 59 + 10 on desktop, 82 + 10 on tablet, 64 + 10 on phones.
+ */
 
-function useScrolled() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 4);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-  return scrolled;
-}
+// Apple's spring: easy to reason about, a little bounce (Emil: 0.1–0.3)
+const spring = { type: "spring", duration: 0.5, bounce: 0.2 } as const;
+const blurSwap = {
+  initial: { opacity: 0, filter: "blur(6px)", scale: 0.96 },
+  animate: { opacity: 1, filter: "blur(0px)", scale: 1 },
+  exit: { opacity: 0, filter: "blur(6px)", scale: 0.96 },
+};
+const swapTransition = { duration: 0.25, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 /**
- * True once the page has scrolled past the hero (the element with id="hero"), so the header can
- * tighten up. Pages without a hero use any scroll at all.
+ * True once the page has scrolled past the hero (the element with id="hero"), so the notch can
+ * shrink. Pages without a hero use any scroll at all.
  */
 function usePastHero(pathname: string) {
   const [past, setPast] = useState(false);
@@ -50,45 +58,78 @@ function usePastHero(pathname: string) {
   return past;
 }
 
-/** Phones only: the links that don't fit, in a glass menu. */
-function SiteMenu({
-  calendly,
-  enterpriseUrl,
-  resumeUrl,
+function Icon({ src, w, h }: { src: string; w: number; h: number }) {
+  // eslint-disable-next-line @next/next/no-img-element -- icons from the design, at their own size
+  return <img src={src} alt="" aria-hidden width={w} height={h} />;
+}
+
+// 44px targets around small icons; the negative margin keeps the layout as designed
+const iconButton =
+  "-m-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110 active:scale-95";
+
+/** The briefcase (or, on Chris for Business, the folder back to the portfolio) */
+function SwitchLink({
+  size,
+  className,
 }: {
-  calendly: string;
-  enterpriseUrl: string;
-  resumeUrl?: string;
+  size: "desktop" | "tablet";
+  className?: string;
 }) {
-  const router = useRouter();
-  const open = (url: string) => window.open(url, "_blank", "noopener");
+  const { dark, href, switchSite, prefetch } = useSiteSwitch();
   return (
-    <GlassMenu
-      aria-label="Site menu"
-      align="end"
-      icon={<MenuIcon aria-hidden className="size-4.5" />}
-      items={[
-        { label: "About me", onSelect: () => router.push("/about") },
-        ...(resumeUrl
-          ? [{ label: "Résumé", onSelect: () => open(resumeUrl) }]
-          : []),
-        { label: "Process", onSelect: () => router.push("/business#process") },
-        { label: "Systems", onSelect: () => router.push("/systems") },
-        { label: "Gallery", onSelect: () => router.push("/gallery") },
-        "separator",
-        { label: "Contact", onSelect: () => router.push("/contact") },
-        { label: "Book a virtual coffee", onSelect: () => open(calendly) },
-        "separator",
-        { label: "My stationery shop", onSelect: () => open(enterpriseUrl) },
-      ]}
-    />
+    <Link
+      href={href}
+      prefetch={false}
+      onPointerEnter={prefetch}
+      onTouchStart={prefetch}
+      onFocus={prefetch}
+      onClick={switchSite}
+      aria-label={dark ? "Back to the portfolio" : "Chris for Business"}
+      className={cn(iconButton, className)}
+    >
+      {dark ? (
+        size === "desktop" ? (
+          <Icon src="/icons/notch/folder-20.svg" w={20} h={16} />
+        ) : (
+          <Folder aria-hidden className="text-paper size-6" strokeWidth={1.5} />
+        )
+      ) : size === "desktop" ? (
+        <Icon src="/icons/notch/briefcase-19.svg" w={19} h={16} />
+      ) : (
+        <Icon src="/icons/notch/briefcase-24.svg" w={24} h={20} />
+      )}
+    </Link>
   );
 }
 
-/** The one navbar on every page: logo and links centered, then search and Chris for Business. */
+function SearchField({ id, big = false }: { id: string; big?: boolean }) {
+  const { query, setQuery, showResults } = useSearchDock();
+  return (
+    <>
+      <label htmlFor={id} className="sr-only">
+        Search the diary
+      </label>
+      <input
+        id={id}
+        autoFocus
+        type="text"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && showResults()}
+        placeholder="What are you looking for?"
+        className={cn(
+          "text-paper caret-paper placeholder:text-notch-hint min-w-0 flex-1 bg-transparent outline-none",
+          big ? "text-sm" : "text-xs",
+        )}
+      />
+    </>
+  );
+}
+
 export function Header({
-  calendly,
-  enterpriseUrl,
   resumeUrl,
 }: {
   linkedIn?: string;
@@ -98,62 +139,24 @@ export function Header({
   photoUrl?: string;
 }) {
   const pathname = useSitePath();
-  const scrolled = useScrolled();
-  const compact = usePastHero(pathname);
-  const dark = pathname.startsWith("/business");
-  const { query, setQuery, expanded, setExpanded, showResults } =
-    useSearchDock();
+  const pastHero = usePastHero(pathname);
+  const { dark } = useSiteSwitch();
+  const { expanded, setExpanded, showResults } = useSearchDock();
   const reduce = useReducedMotion();
-
-  // Switching sites with the navbar's briefcase/folder: a circle in the colour of the page you're
-  // going to spreads from the icon until it covers the screen (black to Chris for Business, white
-  // back to the portfolio), then the page changes underneath it and the colour lifts to show it.
-  // The new page can't appear before the colour has reached it. Reduced motion: a normal link.
-  const router = useRouter();
-  const [reveal, setReveal] = useState<{
+  const [pointing, setPointing] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // Phones: the goo that opens and closes the full-screen search
+  const [goo, setGoo] = useState<{
     x: number;
     y: number;
-    r: number;
-    to: "/business" | "/";
+    mode: "grow" | "shrink";
   } | null>(null);
-  const switchSite = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (
-      reduce ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.shiftKey ||
-      e.altKey ||
-      e.button !== 0
-    )
-      return;
-    e.preventDefault();
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    setReveal({
-      x,
-      y,
-      r: Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      ),
-      to: dark ? "/" : "/business",
-    });
-  };
-  const onCovered = () => {
-    if (!reveal) return;
-    router.push(reveal.to);
-    // Lift the colour once the new page is on screen (or after 5s, whatever happens)
-    const arrived =
-      reveal.to === "/business" ? '[data-page="business"]' : "#hero";
-    const started = Date.now();
-    const check = () => {
-      if (document.querySelector(arrived) || Date.now() - started > 5000)
-        setReveal(null);
-      else window.setTimeout(check, 30);
-    };
-    check();
-  };
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const shape = reduce ? { duration: 0 } : spring;
+  const swap = reduce ? { duration: 0 } : swapTransition;
+  // Desktop: past the hero the notch tucks in to logo + icons, unless someone is using it
+  const tucked = pastHero && !pointing && !focused && !expanded;
 
   const links = [
     {
@@ -171,236 +174,360 @@ export function Header({
   ];
   // py-3: a tall enough target for touch on iPads (the text alone is ~15px)
   const linkClass =
-    "py-3 underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
+    "py-3 text-xs whitespace-nowrap underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
+
+  const navLinks = (
+    <>
+      {links.map((l) =>
+        "external" in l && l.external ? (
+          <a
+            key={l.label}
+            href={l.href}
+            target="_blank"
+            rel="noopener"
+            className={cn("font-light", linkClass)}
+          >
+            {l.label}
+            <span className="sr-only"> (PDF, opens in a new tab)</span>
+          </a>
+        ) : (
+          <Link
+            key={l.label}
+            href={l.href}
+            aria-current={l.on ? "page" : undefined}
+            className={cn(l.on ? "font-normal" : "font-light", linkClass)}
+          >
+            {l.label}
+          </Link>
+        ),
+      )}
+    </>
+  );
+
+  const logo = (
+    <Link href="/" aria-label="Chris Paynaganan, home" className="shrink-0">
+      <Icon src="/icons/notch/logo-white.svg" w={38} h={18} />
+    </Link>
+  );
+
+  const searchButton = (size: "desktop" | "tablet") => (
+    <button
+      type="button"
+      onClick={() => setExpanded(!expanded)}
+      aria-expanded={expanded}
+      aria-label="Search the projects"
+      className={iconButton}
+    >
+      {size === "desktop" ? (
+        <Icon src="/icons/notch/search-15.svg" w={15} h={16} />
+      ) : (
+        <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
+      )}
+    </button>
+  );
 
   // Escape closes the search
   useEffect(() => {
-    if (!expanded) return;
-    const onKey = (e: KeyboardEvent) =>
-      e.key === "Escape" && setExpanded(false);
+    if (!expanded && !mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setExpanded(false);
+      setMobileOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded, setExpanded]);
+  }, [expanded, mobileOpen, setExpanded]);
+
+  // Phones: nothing scrolls behind the full-screen search
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  // Phones: the search circle pours out into the full-screen search, and drains back into it
+  const openMobileSearch = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    if (reduce) return setMobileOpen(true);
+    setGoo({
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      mode: "grow",
+    });
+  };
+  const closeMobileSearch = () => {
+    setMobileOpen(false);
+    const target = document
+      .getElementById("mobile-search-button")
+      ?.getBoundingClientRect();
+    if (!reduce && target)
+      setGoo({
+        x: target.left + target.width / 2,
+        y: target.top + target.height / 2,
+        mode: "shrink",
+      });
+  };
+  const doneMobileSearch = () => {
+    setMobileOpen(false);
+    showResults();
+  };
 
   return (
-    <header
-      style={{ viewTransitionName: "site-header" }}
-      data-theme={dark ? "dark" : undefined}
-      // Solid at the top of the page, frosted glass once the page scrolls under it. The blur sits on
-      // the header itself: its view-transition name stops a layer inside it from blurring the page.
-      className={cn(
-        "sticky top-0 z-30 transition-colors duration-300",
-        dark ? "text-paper" : "text-ink",
-        scrolled
-          ? dark
-            ? "bg-ink/70 backdrop-blur-xl backdrop-saturate-150"
-            : "bg-paper/70 backdrop-blur-xl backdrop-saturate-150"
-          : dark
-            ? "bg-ink"
-            : "bg-paper",
-      )}
-    >
+    <>
+      {/* Space the fixed bars take at the top of the page */}
       <div
-        className={cn(
-          "max-w-site px-gutter mx-auto flex items-center justify-between gap-8 transition-all duration-200 ease-in-out md:justify-center",
-          compact ? "h-13" : "h-15",
-        )}
-      >
-        <Link href="/" aria-label="Chris Paynaganan, home" className="shrink-0">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the SVG logo at its own size */}
-          <img
-            src="/brand/cp-logo.svg"
-            alt=""
-            width={38}
-            height={18}
-            className={cn(dark && "invert")}
-          />
-        </Link>
+        aria-hidden
+        className={cn("h-18 md:h-22 xl:h-15", dark && "bg-ink")}
+      />
 
-        <nav
-          aria-label="Main"
-          className="hidden items-center gap-8 text-xs md:flex"
+      {/* Scroll edge effect: the page blurs as it slides under the bars (10px past each bar) */}
+      <GradualBlur
+        target="page"
+        position="top"
+        height="4.3125rem"
+        zIndex={29}
+        className="hidden xl:block"
+      />
+      <GradualBlur
+        target="page"
+        position="top"
+        height="5.75rem"
+        zIndex={29}
+        className="hidden md:block xl:hidden"
+      />
+      <GradualBlur
+        target="page"
+        position="top"
+        height="calc(env(safe-area-inset-top) + 4.625rem)"
+        zIndex={29}
+        className="short:hidden md:hidden"
+      />
+
+      {/* One bar set shows per screen size; each keeps the "site-header" name so it stays put while pages slide */}
+      <header data-theme={dark ? "dark" : undefined} className="contents">
+        {/* ===== Desktop: the notch ===== */}
+        <div
+          style={{ viewTransitionName: "site-header" }}
+          className="fixed inset-x-0 top-0 z-30 hidden justify-center xl:flex"
         >
-          {links.map((l) =>
-            l.external ? (
-              <a
-                key={l.label}
-                href={l.href}
-                target="_blank"
-                rel="noopener"
-                className={cn("font-light", linkClass)}
-              >
-                {l.label}
-                <span className="sr-only"> (PDF, opens in a new tab)</span>
-              </a>
-            ) : (
-              <Link
-                key={l.label}
-                href={l.href}
-                aria-current={l.on ? "page" : undefined}
-                className={cn(l.on ? "font-normal" : "font-light", linkClass)}
-              >
-                {l.label}
-              </Link>
-            ),
-          )}
-        </nav>
-
-        {/* Phones: search and briefcase share a glass pill, the menu sits in its own glass circle */}
-        <div className="flex items-center gap-3 md:gap-8">
-          <div className="relative isolate flex h-11 items-center gap-5 rounded-full px-4 md:h-auto md:gap-8 md:px-0">
-            {/* Glass behind the icons: it must never catch the taps meant for them */}
+          <motion.div
+            data-notch
+            initial={false}
+            animate={{
+              width: expanded ? 625 : tucked ? 214 : 625,
+              height: expanded ? 206 : 48,
+            }}
+            transition={shape}
+            onPointerEnter={() => setPointing(true)}
+            onPointerLeave={() => setPointing(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(e) =>
+              !e.currentTarget.contains(e.relatedTarget as Node | null) &&
+              setFocused(false)
+            }
+            className="bg-notch text-paper relative rounded-b-3xl"
+          >
+            {/* The outward curves where the notch meets the top edge */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 md:hidden"
-            >
-              <GlassFill dark={dark} />
-            </span>
-            <button
-              type="button"
-              onClick={() => setExpanded(!expanded)}
-              aria-expanded={expanded}
-              aria-label="Search the projects"
-              // 44px target around a 24px icon; the negative margin keeps the layout as designed
-              className="-m-2.5 flex size-11 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
-              <img
-                src="/icons/search.svg"
-                alt=""
-                width={15}
-                height={16}
-                className={cn(dark && "invert")}
-              />
-            </button>
-            {/* On Chris for Business the briefcase becomes a folder: back to the portfolio */}
-            {/* Not prefetched as the page opens (Chris for Business is a heavy page to fetch on a
-                phone while the portfolio loads); it starts loading when the icon is pointed at or touched,
-                and the colour reveal covers the rest of the wait. */}
-            <Link
-              href={dark ? "/" : "/business"}
-              prefetch={false}
-              onPointerEnter={() => router.prefetch(dark ? "/" : "/business")}
-              onTouchStart={() => router.prefetch(dark ? "/" : "/business")}
-              onFocus={() => router.prefetch(dark ? "/" : "/business")}
-              aria-label={dark ? "Back to the portfolio" : "Chris for Business"}
-              onClick={switchSite}
-              className="-m-2.5 flex size-11 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
-            >
-              {dark ? (
-                <Folder
-                  aria-hidden
-                  className="text-paper size-5"
-                  strokeWidth={1.5}
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- icon from the design
-                <img src="/icons/briefcase.svg" alt="" width={19} height={16} />
-              )}
-            </Link>
-          </div>
-          <div className="md:hidden">
-            <SiteMenu
-              calendly={calendly}
-              enterpriseUrl={enterpriseUrl}
-              resumeUrl={resumeUrl}
+              className="notch-flare-l absolute top-0 -left-6 size-6"
             />
+            <span
+              aria-hidden
+              className="notch-flare-r absolute top-0 -right-6 size-6"
+            />
+            <div className="relative size-full overflow-hidden rounded-b-3xl">
+              <AnimatePresence initial={false} mode="popLayout">
+                {expanded ? (
+                  <motion.div
+                    key="search"
+                    {...blurSwap}
+                    transition={swap}
+                    className="absolute inset-x-0 top-0 flex flex-col gap-4.5 px-6 pt-4"
+                  >
+                    <div className="flex h-9 items-center gap-6">
+                      {logo}
+                      <div className="flex flex-1 items-center gap-2.5 px-4">
+                        <Icon src="/icons/notch/search-15.svg" w={15} h={16} />
+                        <SearchField id="notch-search" />
+                      </div>
+                      <SwitchLink size="desktop" />
+                    </div>
+                    <NotchSuggestions onDone={showResults} />
+                  </motion.div>
+                ) : tucked ? (
+                  <motion.div
+                    key="tucked"
+                    {...blurSwap}
+                    transition={swap}
+                    className="absolute inset-x-0 top-0 flex h-12 items-center justify-center gap-16.25"
+                  >
+                    {logo}
+                    <div className="flex items-center gap-8">
+                      {searchButton("desktop")}
+                      <SwitchLink size="desktop" />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="open"
+                    {...blurSwap}
+                    transition={swap}
+                    className="absolute inset-x-0 top-0 flex h-12 items-center justify-center gap-8"
+                  >
+                    <nav aria-label="Main" className="flex items-center gap-8">
+                      {logo}
+                      {navLinks}
+                    </nav>
+                    <div className="flex items-center gap-8">
+                      {searchButton("desktop")}
+                      <SwitchLink size="desktop" />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* ===== Tablet: two pills that merge into one for search ===== */}
+        <div
+          style={{ viewTransitionName: "site-header" }}
+          className="fixed inset-x-0 top-8.5 z-30 hidden justify-center md:flex xl:hidden"
+        >
+          <div className="flex items-start gap-3.75">
+            <motion.div
+              data-notch
+              initial={false}
+              // When the tools pill melts away, the links pill slides over to the centre (half of 105 + 15)
+              animate={{ height: expanded ? 203 : 48, x: expanded ? 60 : 0 }}
+              transition={shape}
+              className="bg-notch text-paper relative w-134.5 overflow-hidden rounded-4xl"
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                {expanded ? (
+                  <motion.div
+                    key="search"
+                    {...blurSwap}
+                    transition={swap}
+                    className="absolute inset-x-0 top-0 flex flex-col gap-6 pt-4"
+                  >
+                    <div className="flex h-5 items-center gap-8 px-5">
+                      {logo}
+                      <div className="flex flex-1 items-center gap-3.75">
+                        <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
+                        <SearchField id="tablet-search" big />
+                      </div>
+                      <SwitchLink size="tablet" />
+                    </div>
+                    <div className="px-7">
+                      <NotchSuggestions onDone={showResults} />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.nav
+                    key="links"
+                    aria-label="Main"
+                    {...blurSwap}
+                    transition={swap}
+                    className="absolute inset-x-0 top-0 flex h-12 items-center justify-between px-5.25"
+                  >
+                    {logo}
+                    {navLinks}
+                  </motion.nav>
+                )}
+              </AnimatePresence>
+            </motion.div>
+            <motion.div
+              initial={false}
+              animate={
+                expanded
+                  ? { opacity: 0, scale: 0.6, filter: "blur(8px)", x: -40 }
+                  : { opacity: 1, scale: 1, filter: "blur(0px)", x: 0 }
+              }
+              transition={shape}
+              className={cn(
+                "bg-notch flex h-12 w-26.25 items-center justify-center gap-5.5 rounded-full",
+                expanded && "pointer-events-none",
+              )}
+              aria-hidden={expanded || undefined}
+            >
+              {searchButton("tablet")}
+              <SwitchLink size="tablet" />
+            </motion.div>
           </div>
         </div>
-      </div>
+
+        {/* ===== Phones: logo and search on top (the tab bar is MobileTabBar) ===== */}
+        <div className="md:hidden">
+          {/* On short screens (phones held sideways) the top row scrolls away with the page */}
+          <div
+            style={{ viewTransitionName: "site-header" }}
+            className="short:absolute fixed inset-x-0 top-0 z-30"
+          >
+            <Link
+              href="/"
+              aria-label="Chris Paynaganan, home"
+              className="safe-top-4 bg-paper absolute left-6 flex size-12 items-center justify-center rounded-full"
+            >
+              <Icon src="/icons/notch/logo-black-mobile.svg" w={38} h={18} />
+            </Link>
+            <button
+              id="mobile-search-button"
+              type="button"
+              onClick={openMobileSearch}
+              aria-expanded={mobileOpen}
+              aria-label="Search the projects"
+              className="safe-top-4 bg-notch absolute right-4 flex size-12 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
+            >
+              <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
+            </button>
+          </div>
+          {mobileOpen && (
+            <MobileSearchSheet
+              onClose={closeMobileSearch}
+              onDone={doneMobileSearch}
+            />
+          )}
+        </div>
+      </header>
 
       {typeof document !== "undefined" &&
         createPortal(
-          <AnimatePresence>
-            {reveal && (
-              <motion.div
-                key="business-reveal"
-                aria-hidden
-                // The spread is a CSS animation (business-reveal in globals.css); motion only fades it out
-                style={
-                  {
-                    "--reveal-x": `${reveal.x}px`,
-                    "--reveal-y": `${reveal.y}px`,
-                    "--reveal-r": `${reveal.r}px`,
-                  } as React.CSSProperties
-                }
-                exit={{ opacity: 0, transition: { duration: 0.25, ease } }}
-                onAnimationEnd={onCovered}
-                className={cn(
-                  "business-reveal fixed inset-0 z-50",
-                  reveal.to === "/business" ? "bg-ink" : "bg-paper",
-                )}
-              />
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {expanded && (
-              <motion.div
-                key="search-backdrop"
-                aria-hidden
-                onClick={() => setExpanded(false)}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="bg-ink/25 fixed inset-0 z-20"
-              />
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            key="search"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8, transition: { duration: 0.15, ease } }}
-            transition={{ duration: 0.2, ease }}
-            className="px-gutter text-ink absolute inset-x-0 top-full flex justify-center pt-3"
-          >
-            <div className="flex w-full max-w-3xl flex-col gap-3">
-              <div className="border-line-strong bg-paper shadow-float flex h-12 items-center rounded-full border py-1 pr-1 pl-5">
-                <label htmlFor="site-search" className="sr-only">
-                  Search the diary
-                </label>
-                <input
-                  id="site-search"
-                  autoFocus
-                  type="text"
-                  inputMode="search"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && showResults()}
-                  placeholder="Search the diary: project, industry or platform"
-                  className="placeholder:text-muted min-w-0 flex-1 bg-transparent text-sm outline-none"
-                />
-                <button
-                  type="button"
+          <>
+            {/* Desktop and tablet: the page dims behind the open search; a click outside closes it */}
+            <AnimatePresence>
+              {expanded && (
+                <motion.div
+                  key="search-backdrop"
+                  aria-hidden
                   onClick={() => setExpanded(false)}
-                  aria-label="Close search"
-                  className="hover:bg-surface mx-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
-                >
-                  <X aria-hidden className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={showResults}
-                  className="bg-ink text-paper flex h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium transition hover:scale-105 active:scale-97"
-                >
-                  Search
-                </button>
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  className="bg-ink/25 fixed inset-0 z-20 hidden md:block"
+                />
+              )}
+            </AnimatePresence>
+            {goo && (
+              <div aria-hidden className="fixed inset-0 z-50 md:hidden">
+                <GooReveal
+                  x={goo.x}
+                  y={goo.y}
+                  mode={goo.mode}
+                  color="var(--color-notch)"
+                  onDone={() => {
+                    if (goo.mode === "grow") setMobileOpen(true);
+                    setGoo(null);
+                  }}
+                />
               </div>
-              <SearchSuggestions id="site-suggestions" onDone={showResults} />
-            </div>
-          </motion.div>
+            )}
+          </>,
+          document.body,
         )}
-      </AnimatePresence>
-    </header>
+    </>
   );
 }
