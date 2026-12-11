@@ -17,7 +17,7 @@ import { LockGate } from "../LockGate";
 import { AboutWindow } from "./AboutWindow";
 import { WallZoom } from "./WallZoom";
 import DriftWall, { type DriftWallItem } from "@/components/reactbits/DriftWall";
-import { projectLogos, projectWalls } from "@/content/walls";
+import { darkStages, projectLogos, projectWalls } from "@/content/walls";
 import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
@@ -54,8 +54,30 @@ function Icon({ src, w, h, className }: { src: string; w: number; h: number; cla
 // The stage's chapter wheel: blurred and fading the further a chapter is from the one you're on,
 // sharp on hover or keyboard focus
 const wheelItem =
-  "cursor-pointer text-3xl leading-tight font-medium tracking-tight blur-xs transition duration-200 hover:text-paper hover:blur-none focus-visible:text-paper focus-visible:blur-none";
-const wheelTone = ["text-paper/60", "text-paper/30", "text-paper/15"];
+  "cursor-pointer text-3xl leading-tight font-medium tracking-tight blur-xs transition duration-200 hover:blur-none focus-visible:blur-none";
+// Dark stage (projects with dark screens) or white, the rest
+const stageTheme = {
+  dark: {
+    stage: "bg-stage text-paper",
+    body: "text-stage-muted",
+    wheel: "hover:text-paper focus-visible:text-paper",
+    tone: ["text-paper/60", "text-paper/30", "text-paper/15"],
+    on: "bg-paper/85",
+    off: "bg-paper/35",
+    overlay: "#232323",
+    tile: "#393939",
+  },
+  light: {
+    stage: "bg-paper text-ink",
+    body: "text-muted",
+    wheel: "hover:text-ink focus-visible:text-ink",
+    tone: ["text-ink/45", "text-ink/25", "text-ink/12"],
+    on: "bg-ink/80",
+    off: "bg-ink/25",
+    overlay: "rgb(255 255 255 / 0.4)",
+    tile: "var(--color-placeholder)",
+  },
+};
 
 const pill =
   "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm transition-transform duration-150 active:scale-97";
@@ -101,6 +123,7 @@ export function ProjectExplorer({
     },
     [entries.length],
   );
+  const theme = stageTheme[darkStages.has(project.slug) ? "dark" : "light"];
   const pick = (i: number) => {
     setInstant(false);
     goChapter(i);
@@ -523,11 +546,12 @@ export function ProjectExplorer({
                 </div>
                 </div>
 
-                {/* Desktop (Figma "Portfolio", MacBook frame): a dark stage the height of the window,
+                {/* Desktop (Figma "Portfolio", MacBook frame): a stage the height of the window (dark
+                    for projects with dark screens, white for the rest),
                     edge to edge. The project's logo, the chapter and its text on the left, a rail
                     marking where you are, the chapters before and after it fading and blurred; the
                     wall drifts off the right edge, sharp in the middle and out of focus at the edges. */}
-                <div className="menubar:block bg-stage text-paper relative left-1/2 -mt-27 hidden h-svh min-h-180 w-screen -translate-x-1/2 overflow-hidden">
+                <div className={cn("menubar:block relative left-1/2 -mt-27 hidden h-svh min-h-180 w-screen -translate-x-1/2 overflow-hidden", theme.stage)}>
                   <div className="wall-edge absolute top-1/5 bottom-1/12 left-[44%] -right-2/7">
                     <DriftWall
                       items={wall}
@@ -545,8 +569,8 @@ export function ProjectExplorer({
                       lift={48}
                       fade={0.5}
                       dim={0.95}
-                      overlayColor="#232323"
-                      tileBackground="#393939"
+                      overlayColor={theme.overlay}
+                      tileBackground={theme.tile}
                     />
                     {/* Depth of field: everything away from the middle goes soft */}
                     <div aria-hidden className="wall-depth pointer-events-none absolute inset-0" />
@@ -570,7 +594,7 @@ export function ProjectExplorer({
                             .reverse()
                             .map(({ e, i }, n) => (
                               <li key={e.label}>
-                                <button type="button" onClick={() => pick(i)} className={cn(wheelItem, wheelTone[n])}>
+                                <button type="button" onClick={() => pick(i)} className={cn(wheelItem, theme.wheel, theme.tone[n])}>
                                   {e.label}
                                 </button>
                               </li>
@@ -583,16 +607,16 @@ export function ProjectExplorer({
                           {/* Where you are among the chapters */}
                           <span aria-hidden className="absolute top-0.5 -left-5 flex w-1.25 flex-col gap-1.25">
                             {entries.map((e, i) => (
-                              <span key={e.label} className={cn("rounded-full transition-all duration-300", i === chapter ? "bg-paper/85 h-5.5" : "bg-paper/35 h-1.25")} />
+                              <span key={e.label} className={cn("rounded-full transition-all duration-300", i === chapter ? cn(theme.on, "h-5.5") : cn(theme.off, "h-1.25"))} />
                             ))}
                           </span>
-                          <p className="text-stage-muted text-base tracking-tight">{entry.body}</p>
+                          <p className={cn("text-base tracking-tight", theme.body)}>{entry.body}</p>
                         </div>
                         {/* The chapters after it */}
                         <ul className="mt-14 flex flex-col gap-4">
                           {entries.slice(chapter + 1, chapter + 4).map((e, n) => (
                             <li key={e.label}>
-                              <button type="button" onClick={() => pick(chapter + 1 + n)} className={cn(wheelItem, wheelTone[n])}>
+                              <button type="button" onClick={() => pick(chapter + 1 + n)} className={cn(wheelItem, theme.wheel, theme.tone[n])}>
                                 {e.label}
                               </button>
                             </li>

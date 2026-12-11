@@ -78,7 +78,7 @@ export const projectWalls: Record<string, { src: string; label: string }[]> = {
   ],
 };
 
-/** Each project's logo for the Story stage (dark), from the live sites; Hustle & Muscle's from the Figma file */
+/** Each project's logo for the Story stage, from the live sites; Hustle & Muscle's from the Figma file */
 export const projectLogos: Record<string, string> = {
   "oh-yvi": "/projects/oh-yvi/logo.png",
   "the-brahmans-journal": "/projects/the-brahmans-journal/logo.png",
@@ -87,3 +87,9 @@ export const projectLogos: Record<string, string> = {
   "sailswipe": "/projects/sailswipe/logo.png",
   "boses-filipina": "/projects/boses-filipina/logo.png",
 };
+
+/**
+ * The Story stage follows the project's own screens: dark only where they're dark (Hustle & Muscle,
+ * black; Boses Filipina, near-black). Everything else sits on the site's white.
+ */
+export const darkStages = new Set(["hustle-and-muscle", "boses-filipina"]);
