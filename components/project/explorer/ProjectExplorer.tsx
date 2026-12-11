@@ -19,8 +19,8 @@ import { MenuBarMenu, menuTitleClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
  * The project page (Figma "Project detail page variations", D, Dec 2026).
- * Wide screens (menubar, 1440px+): a Mac-style menu bar runs along the top on both sides of the
- * notch, on project pages only. Left: back, the project's name and its menus (Story, Screens and
+ * Wherever the notch shows (menubar, 1280px+): a Mac-style menu bar runs along the top on both sides of the
+ * notch, on project pages only. Left: back, the project's name (1470px+) and its menus (Story, Screens and
  * Docs drop down; Details opens an About This Mac window). Right: status items. The menus swap
  * what the page shows, so a project fits on one screen instead of a long scroll.
  * Narrower screens: the same bar sits at the top of the page as a toolbar, and the views stack.
@@ -199,7 +199,7 @@ export function ProjectExplorer({
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(menuTitleClass, "px-2 active:scale-97")}>
             <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
-          <span title={project.name} className="text-caption menubar:max-w-24 hidden max-w-40 truncate pr-2.5 pl-0.5 font-semibold sm:block 2xl:max-w-32">
+          <span title={project.name} className="text-caption menubar:hidden wide:block wide:max-w-24 hidden max-w-40 truncate pr-2.5 pl-0.5 font-semibold sm:block 2xl:max-w-32">
             {project.name}
           </span>
           {!locked && (
@@ -226,7 +226,7 @@ export function ProjectExplorer({
         </nav>
 
         <div className="text-caption flex items-center gap-0.5">
-          <span className="flex items-center gap-2 px-2.5 whitespace-nowrap">
+          <span className="menubar:px-1.5 flex items-center gap-2 px-2.5 whitespace-nowrap">
             {locked ? (
               <>
                 <LockKeyhole aria-hidden className="size-3.5" />
@@ -248,10 +248,10 @@ export function ProjectExplorer({
           <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
             <Share aria-hidden strokeWidth={1.75} className="size-4" />
           </button>
-          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "menubar:px-1.5 px-2 active:scale-97")}>
             <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
-          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "menubar:px-1.5 px-2 active:scale-97")}>
             <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
           {primary && !locked && (
@@ -259,7 +259,7 @@ export function ProjectExplorer({
               href={primary.href}
               target="_blank"
               rel="noopener"
-              className="bg-notch text-paper hover:bg-ink-soft ml-1 flex h-9 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap transition duration-150 active:scale-97 menubar:h-7"
+              className="bg-notch text-paper hover:bg-ink-soft menubar:ml-0.5 menubar:h-7 menubar:px-3 ml-1 flex h-9 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap transition duration-150 active:scale-97"
             >
               {primary.short}
               <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
