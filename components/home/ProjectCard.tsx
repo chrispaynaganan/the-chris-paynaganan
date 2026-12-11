@@ -17,8 +17,8 @@ const SITE = "https://www.chrispaynaganan.com";
 
 const PREVIEW_MS = 1500;
 
-/** How wide a card's photo shows: 2 columns on phones, 3 on tablets, 4 on wide screens. */
-const CARD_SIZES = "(min-width: 80rem) 22vw, (min-width: 48rem) 30vw, 46vw";
+/** How wide a card's photo shows: 2 columns up to 1023px (phones, iPad portrait, iPhone Duo open), 3 from 1024px, 4 on wide screens. */
+const CARD_SIZES = "(min-width: 80rem) 22vw, (min-width: 64rem) 30vw, 46vw";
 
 export function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [slide, setSlide] = useState(0);

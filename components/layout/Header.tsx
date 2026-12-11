@@ -169,8 +169,9 @@ export function Header({
     { href: "/business#process", label: "Process", on: false },
     { href: "/systems", label: "Systems", on: pathname.startsWith("/systems") },
   ];
+  // py-3: a tall enough target for touch on iPads (the text alone is ~15px)
   const linkClass =
-    "underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
+    "py-3 underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-current";
 
   // Escape closes the search
   useEffect(() => {
@@ -260,7 +261,8 @@ export function Header({
               onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
               aria-label="Search the projects"
-              className="flex size-6 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
+              // 44px target around a 24px icon; the negative margin keeps the layout as designed
+              className="-m-2.5 flex size-11 cursor-pointer items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- icon from the design */}
               <img
@@ -283,7 +285,7 @@ export function Header({
               onFocus={() => router.prefetch(dark ? "/" : "/business")}
               aria-label={dark ? "Back to the portfolio" : "Chris for Business"}
               onClick={switchSite}
-              className="flex size-6 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
+              className="-m-2.5 flex size-11 items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110"
             >
               {dark ? (
                 <Folder
@@ -356,7 +358,7 @@ export function Header({
             key="search"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.15, ease } }}
             transition={{ duration: 0.2, ease }}
             className="px-gutter text-ink absolute inset-x-0 top-full flex justify-center pt-3"
           >

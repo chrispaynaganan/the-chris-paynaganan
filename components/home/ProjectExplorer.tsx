@@ -172,7 +172,7 @@ export function ProjectExplorer({
         </AnimatePresence>
       </div>
 
-      <motion.div id="results" layout className="grid scroll-mt-24 grid-cols-2 gap-x-3 gap-y-6 pt-8 md:grid-cols-3 md:gap-x-4 md:gap-y-8 xl:grid-cols-4 xl:gap-x-5 xl:gap-y-10">
+      <motion.div id="results" layout className="grid scroll-mt-24 grid-cols-2 gap-x-3 gap-y-6 pt-8 md:gap-x-4 md:gap-y-8 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-5 xl:gap-y-10">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((p, i) => (
             // Filtering: a short crossfade, and cards that stay slide smoothly into their new spots

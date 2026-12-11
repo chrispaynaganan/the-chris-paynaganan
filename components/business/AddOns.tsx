@@ -86,7 +86,7 @@ export function AddOns({ addons }: { addons: AddOn[] }) {
         value={line}
         onValueChange={(v) => setLine(v as Line)}
       />
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {shown.map((a, i) => (
           // Keyed by line too, so switching tabs deals a fresh set of cards (all face up)
           <li key={`${line}-${a.group}-${a.name}`}>

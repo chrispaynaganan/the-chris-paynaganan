@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* HIG: short viewports (iPhone Duo outer display, phones held sideways: down to ~368px tall) */
+@custom-variant short (@media (max-height: 30rem));
+
 /* Fonts come from next/font in app/layout.tsx */
 @theme inline {
   --font-sans: var(--font-livvic), ui-sans-serif, system-ui, sans-serif;
@@ -194,6 +197,11 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+  }
+  /* The page colour behind everything: Safari shows it past the page edges (overscroll, and the
+     strip beside its side controls on iPhone Duo's outer display), so Chris for Business is black there too. */
+  html:has([data-page="business"]) {
+    @apply bg-ink;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;

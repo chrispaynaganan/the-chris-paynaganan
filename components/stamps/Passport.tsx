@@ -11,7 +11,7 @@ const tilts = [-7, 4, -3, 6, -5, 3, -2, 5, -4, 2];
 export function Passport({ stamps, compact = false }: { stamps: PassportStamp[]; compact?: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <ul className={compact ? "grid grid-cols-3 gap-4 sm:grid-cols-4" : "grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-5"}>
+    <ul className={compact ? "grid grid-cols-3 gap-4 sm:grid-cols-4" : "grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-5"}>
       {stamps.map((s, i) => {
         // Chris's artwork is already tilted; only the drawn stamps get a tilt here
         const tilt = hasArtwork(s.id) ? 0 : tilts[i % tilts.length];

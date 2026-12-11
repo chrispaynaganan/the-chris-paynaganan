@@ -23,7 +23,9 @@ export function MobileTabBar() {
   const pathname = useSitePath();
   if (pathname.startsWith("/projects")) return null;
   return (
-    <div style={{ viewTransitionName: "tab-bar" }} className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 md:hidden">
+    // Hidden on short screens (iPhone Duo outer display, phones sideways): the header keeps the same
+    // destinations (logo = Projects, menu = Gallery and About), so nothing is lost and the page gets the room.
+    <div style={{ viewTransitionName: "tab-bar" }} className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 md:hidden short:hidden">
       <LazyTabBar aria-label="Main" items={items} value={current(pathname)} link={Link} />
     </div>
   );

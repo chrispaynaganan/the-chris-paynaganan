@@ -80,11 +80,11 @@ export function Reviews({ projects, site }: { projects: Project[]; site: SiteCon
         </p>
       </div>
       {/* Phones: a swipeable row that snaps card by card. Tablets and up: a row of three. */}
-      <ul className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-5 overflow-x-auto px-gutter pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
+      <ul className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-5 overflow-x-auto px-gutter pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
         {reviews.map((r, i) => {
           const photo = photoOf(r.name);
           return (
-            <li key={`${r.name}-${i}`} className="w-4/5 max-w-sm shrink-0 snap-start md:w-auto md:max-w-none">
+            <li key={`${r.name}-${i}`} className="w-4/5 max-w-sm shrink-0 snap-start lg:w-auto lg:max-w-none">
               <Reveal delay={i * 0.1} y={0} duration={0.4} className="h-full">
                 <figure className="flex h-full flex-col justify-between gap-4 rounded-card border border-card-line p-4">
                   <ReviewQuote quote={r.quote} />
