@@ -321,9 +321,11 @@ export function Header({
               height: expanded ? 206 : 48,
             }}
             transition={shape}
-            onPointerEnter={() => setPointing(true)}
+            // Tucked, only the logo opens the notch back up: pointing at search or the business
+            // icon keeps it small, so those can be used where they are
             onPointerLeave={() => setPointing(false)}
-            onFocus={() => setFocused(true)}
+            // Keyboard focus opens it (so the links can be reached); a click's focus doesn't
+            onFocus={(e) => (e.target as HTMLElement).matches(":focus-visible") && setFocused(true)}
             onBlur={(e) =>
               !e.currentTarget.contains(e.relatedTarget as Node | null) &&
               setFocused(false)
@@ -365,7 +367,9 @@ export function Header({
                     transition={swap}
                     className="absolute inset-x-0 top-0 flex h-12 items-center justify-center gap-16.25"
                   >
-                    {logo}
+                    <span onPointerEnter={() => setPointing(true)} className="flex">
+                      {logo}
+                    </span>
                     <div className="flex items-center gap-8">
                       {searchButton("desktop")}
                       <SwitchLink size="desktop" />

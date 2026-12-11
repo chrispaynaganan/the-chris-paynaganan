@@ -15,6 +15,9 @@ import { PhotoTour } from "../PhotoTour";
 import { ShareDialog } from "../ShareDialog";
 import { LockGate } from "../LockGate";
 import { AboutWindow } from "./AboutWindow";
+import { WallZoom } from "./WallZoom";
+import DriftWall, { type DriftWallItem } from "@/components/reactbits/DriftWall";
+import { projectWalls } from "@/content/walls";
 import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
@@ -73,6 +76,7 @@ export function ProjectExplorer({
   const [menu, setMenu] = useState<Menu>(null);
   const [about, setAbout] = useState(false);
   const [share, setShare] = useState(false);
+  const [zoom, setZoom] = useState<number | null>(null);
   const [reader, setReader] = useState<{ src: string; title: string } | null>(null);
   const detailsBarRef = useRef<HTMLButtonElement>(null);
   const detailsTouchRef = useRef<HTMLButtonElement>(null);
@@ -117,7 +121,7 @@ export function ProjectExplorer({
   useEffect(() => {
     if (locked) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || zoom !== null) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest("input, textarea, select, [contenteditable=true], dialog")) return;
       const n = Number(e.key);
@@ -127,7 +131,7 @@ export function ProjectExplorer({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [entries.length, goChapter, locked]);
+  }, [entries.length, goChapter, locked, zoom]);
   const chapterSwap = instant ? { duration: 0 } : swap;
 
   // Docs: a PDF opens in the reader, anything else goes to the project's documentation page
@@ -180,7 +184,10 @@ export function ProjectExplorer({
   });
 
   const entry = entries[chapter];
-  const chapterShot = shots[chapter % shots.length];
+  // The Story view's drifting wall: pages and close-ups captured from the live site (content/walls.ts),
+  // or the screenshots. The wall shows small copies; the zoom shows the full picture.
+  const wallFull = projectWalls[project.slug] ?? project.screenshots.filter((s) => s.src).map((s) => ({ src: s.src!, label: s.label }));
+  const wall: DriftWallItem[] = wallFull.map((w) => ({ image: `/_next/image?url=${encodeURIComponent(w.src)}&w=640&q=75`, title: w.label }));
   const others = shots.map((s, i) => ({ s, i })).filter(({ i }) => i !== shot).slice(0, 4);
   // The bento on wide screens: up to two small tiles in the right column, the rest along the
   // bottom row, and the "see it for real" tile filling whatever the bottom row has left
@@ -483,14 +490,26 @@ export function ProjectExplorer({
                     </button>
                   </div>
                 </div>
-                <figure className="flex min-w-0 flex-1 flex-col gap-2.5">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div key={chapterShot.label} {...blurSwap} transition={chapterSwap}>
-                      <Shot shot={chapterShot} name={project.name} eager highPriority={chapter === 0} className="rounded-card aspect-video" sizes="(min-width: 1024px) 60vw, 100vw" />
-                    </motion.div>
-                  </AnimatePresence>
-                  <figcaption className="text-muted text-caption">{chapterShot.label}</figcaption>
-                </figure>
+                {/* The wall stays put while the chapters change: one drifting view of the whole project */}
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <DriftWall
+                    items={wall}
+                    onSelect={setZoom}
+                    label={`${project.name}: pages and close-ups. Choose one to see it larger.`}
+                    columns={5}
+                    tileWidth={220}
+                    tileHeight={147}
+                    gap={16}
+                    radius={16}
+                    lift={48}
+                    fade={0.45}
+                    dim={0.95}
+                    overlayColor="rgb(255 255 255 / 0.4)"
+                    tileBackground="var(--color-placeholder)"
+                    className="h-96 lg:h-140"
+                  />
+                  <p className="text-muted text-caption">Pages and close-ups from {project.name}. Click one to see it larger.</p>
+                </div>
               </motion.section>
             )}
 
@@ -596,6 +615,12 @@ export function ProjectExplorer({
                 : { href: `/projects/${project.slug}/documentation` }
             }
           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {zoom !== null && wallFull[zoom] && (
+          <WallZoom key="zoom" items={wallFull} index={zoom} onIndex={setZoom} onClose={() => setZoom(null)} name={project.name} />
         )}
       </AnimatePresence>
 
