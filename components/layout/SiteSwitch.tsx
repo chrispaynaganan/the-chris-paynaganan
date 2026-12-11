@@ -2,8 +2,8 @@
 
 import { createContext, useCallback, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { GooReveal } from "./GooReveal";
+import { useReducedMotion } from "motion/react";
+import { BlurCover } from "./BlurCover";
 import { useSitePath } from "./useSitePath";
 
 type SiteSwitch = {
@@ -11,7 +11,7 @@ type SiteSwitch = {
   dark: boolean;
   /** Where the briefcase/folder goes */
   href: "/" | "/business";
-  /** onClick for the briefcase/folder link: plays the goo, then changes site */
+  /** onClick for the briefcase/folder link: blurs into the other site's colour, then changes site */
   switchSite: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   /** Start loading the other site (pointer over, touch, focus) */
   prefetch: () => void;
@@ -25,17 +25,13 @@ export function useSiteSwitch() {
   return ctx;
 }
 
-type Reveal = {
-  x: number;
-  y: number;
-  to: "/" | "/business";
-  anchor: DOMRect | null;
-};
+type Cover = { to: "/" | "/business"; mode: "in" | "out" };
 
 /**
  * Switching between the portfolio and Chris for Business with the briefcase (or the folder on the
- * way back): the colour of the site you're going to pours out of the notch like liquid until it
- * covers the screen, the page changes underneath, then the colour lifts. Reduced motion: a plain link.
+ * way back): the page slowly blurs into the colour of the site you're going to (white to black, or
+ * black to white), the page changes underneath, then the new page blurs back into focus.
+ * Reduced motion: a plain link.
  */
 export function SiteSwitchProvider({
   children,
@@ -47,7 +43,7 @@ export function SiteSwitchProvider({
   const href = dark ? "/" : "/business";
   const router = useRouter();
   const reduce = useReducedMotion();
-  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [cover, setCover] = useState<Cover | null>(null);
 
   const prefetch = useCallback(() => router.prefetch(href), [router, href]);
 
@@ -63,28 +59,22 @@ export function SiteSwitchProvider({
       )
         return;
       e.preventDefault();
-      const box = e.currentTarget.getBoundingClientRect();
-      const notch = e.currentTarget.closest("[data-notch]");
-      setReveal({
-        x: box.left + box.width / 2,
-        y: box.top + box.height / 2,
-        to: href,
-        anchor: notch ? notch.getBoundingClientRect() : null,
-      });
+      setCover({ to: href, mode: "in" });
     },
     [reduce, href],
   );
 
-  const onCovered = () => {
-    if (!reveal) return;
-    router.push(reveal.to);
-    // Lift the colour once the new page is on screen (or after 5s, whatever happens)
-    const arrived =
-      reveal.to === "/business" ? '[data-page="business"]' : "#hero";
+  const onCoverDone = () => {
+    if (!cover) return;
+    if (cover.mode === "out") return setCover(null);
+    // Covered: change site, then blur back into focus once the new page is on screen (or after 5s)
+    const to = cover.to;
+    router.push(to);
+    const arrived = to === "/business" ? '[data-page="business"]' : "#hero";
     const started = Date.now();
     const check = () => {
       if (document.querySelector(arrived) || Date.now() - started > 5000)
-        setReveal(null);
+        setCover({ to, mode: "out" });
       else window.setTimeout(check, 30);
     };
     check();
@@ -93,32 +83,22 @@ export function SiteSwitchProvider({
   return (
     <SwitchContext.Provider value={{ dark, href, switchSite, prefetch }}>
       {children}
-      <AnimatePresence>
-        {reveal && (
-          <motion.div
-            key="site-switch"
-            aria-hidden
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.25, ease: [0.2, 0.8, 0.2, 1] },
-            }}
-            className="fixed inset-0 z-50"
-          >
-            <GooReveal
-              x={reveal.x}
-              y={reveal.y}
-              color={
-                reveal.to === "/business"
-                  ? "var(--color-notch)"
-                  : "var(--color-paper)"
-              }
-              // Only the black blob pours out of the (black) notch; the white one just spreads
-              anchor={reveal.to === "/business" ? reveal.anchor : null}
-              onDone={onCovered}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {cover && (
+        <div className="fixed inset-0 z-50">
+          <BlurCover
+            // keyed by mode, so "out" starts fresh from the covered state
+            key={cover.mode}
+            color={
+              cover.to === "/business"
+                ? "var(--color-notch)"
+                : "var(--color-paper)"
+            }
+            mode={cover.mode}
+            duration={cover.mode === "in" ? 0.7 : 0.5}
+            onDone={onCoverDone}
+          />
+        </div>
+      )}
     </SwitchContext.Provider>
   );
 }

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSearchDock } from "@/components/home/SearchDock";
 import { NotchSuggestions, MobileSearchSheet } from "./NotchSearch";
-import { GooReveal } from "./GooReveal";
+import { BlurCover } from "./BlurCover";
 import { useSiteSwitch } from "./SiteSwitch";
 import { useSitePath } from "./useSitePath";
 
@@ -145,12 +145,8 @@ export function Header({
   const reduce = useReducedMotion();
   const [pointing, setPointing] = useState(false);
   const [focused, setFocused] = useState(false);
-  // Phones: the goo that opens and closes the full-screen search
-  const [goo, setGoo] = useState<{
-    x: number;
-    y: number;
-    mode: "grow" | "shrink";
-  } | null>(null);
+  // Phones: the blur that opens and closes the full-screen search
+  const [cover, setCover] = useState<"in" | "out" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const shape = reduce ? { duration: 0 } : spring;
@@ -238,6 +234,23 @@ export function Header({
     return () => window.removeEventListener("keydown", onKey);
   }, [expanded, mobileOpen, setExpanded]);
 
+  // Desktop and tablet: scrolling, even over the navbar, puts the search away and the navbar back
+  useEffect(() => {
+    if (!expanded) return;
+    if (!window.matchMedia("(width >= 48rem)").matches) return;
+    const startY = window.scrollY;
+    const close = () => setExpanded(false);
+    const onScroll = () => Math.abs(window.scrollY - startY) > 4 && close();
+    window.addEventListener("wheel", close, { passive: true });
+    window.addEventListener("touchmove", close, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", close);
+      window.removeEventListener("touchmove", close);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [expanded, setExpanded]);
+
   // Phones: nothing scrolls behind the full-screen search
   useEffect(() => {
     if (!mobileOpen) return;
@@ -247,27 +260,12 @@ export function Header({
     };
   }, [mobileOpen]);
 
-  // Phones: the search circle pours out into the full-screen search, and drains back into it
-  const openMobileSearch = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    if (reduce) return setMobileOpen(true);
-    setGoo({
-      x: box.left + box.width / 2,
-      y: box.top + box.height / 2,
-      mode: "grow",
-    });
-  };
+  // Phones: the page slowly blurs into black, then the search is there; closing blurs back out
+  const openMobileSearch = () =>
+    reduce ? setMobileOpen(true) : setCover("in");
   const closeMobileSearch = () => {
     setMobileOpen(false);
-    const target = document
-      .getElementById("mobile-search-button")
-      ?.getBoundingClientRect();
-    if (!reduce && target)
-      setGoo({
-        x: target.left + target.width / 2,
-        y: target.top + target.height / 2,
-        mode: "shrink",
-      });
+    if (!reduce) setCover("out");
   };
   const doneMobileSearch = () => {
     setMobileOpen(false);
@@ -310,7 +308,7 @@ export function Header({
         {/* ===== Desktop: the notch ===== */}
         <div
           style={{ viewTransitionName: "site-header" }}
-          className="fixed inset-x-0 top-0 z-30 hidden justify-center xl:flex"
+          className="pointer-events-none fixed inset-x-0 top-0 z-30 hidden justify-center xl:flex"
         >
           <motion.div
             data-notch
@@ -327,7 +325,7 @@ export function Header({
               !e.currentTarget.contains(e.relatedTarget as Node | null) &&
               setFocused(false)
             }
-            className="bg-notch text-paper relative rounded-b-3xl"
+            className="bg-notch text-paper pointer-events-auto relative rounded-b-3xl"
           >
             {/* The outward curves where the notch meets the top edge */}
             <span
@@ -395,9 +393,9 @@ export function Header({
         {/* ===== Tablet: two pills that merge into one for search ===== */}
         <div
           style={{ viewTransitionName: "site-header" }}
-          className="fixed inset-x-0 top-8.5 z-30 hidden justify-center md:flex xl:hidden"
+          className="pointer-events-none fixed inset-x-0 top-8.5 z-30 hidden justify-center md:flex xl:hidden"
         >
-          <div className="flex items-start gap-3.75">
+          <div className="pointer-events-auto flex items-start gap-3.75">
             <motion.div
               data-notch
               initial={false}
@@ -470,7 +468,7 @@ export function Header({
             <Link
               href="/"
               aria-label="Chris Paynaganan, home"
-              className="safe-top-4 bg-paper absolute left-6 flex size-12 items-center justify-center rounded-full"
+              className="safe-top-4 absolute left-6 flex size-12 items-center justify-center"
             >
               <Icon src="/icons/notch/logo-black-mobile.svg" w={38} h={18} />
             </Link>
@@ -511,18 +509,17 @@ export function Header({
                 />
               )}
             </AnimatePresence>
-            {goo && (
-              <div aria-hidden className="fixed inset-0 z-50 md:hidden">
-                <GooReveal
-                  x={goo.x}
-                  y={goo.y}
-                  mode={goo.mode}
-                  // Search opens more often than the site switch, so its symbiote is quicker
-                  duration={700}
+            {cover && (
+              <div className="fixed inset-0 z-50 md:hidden">
+                <BlurCover
+                  key={cover}
                   color="var(--color-notch)"
+                  mode={cover}
+                  // Search opens more often than the site switch, so it's quicker
+                  duration={cover === "in" ? 0.45 : 0.35}
                   onDone={() => {
-                    if (goo.mode === "grow") setMobileOpen(true);
-                    setGoo(null);
+                    if (cover === "in") setMobileOpen(true);
+                    setCover(null);
                   }}
                 />
               </div>
