@@ -15,7 +15,7 @@ import { PhotoTour } from "../PhotoTour";
 import { ShareDialog } from "../ShareDialog";
 import { LockGate } from "../LockGate";
 import { AboutWindow } from "./AboutWindow";
-import { MenuBarMenu, menuTitleClass, type MenuEntry } from "./MenuBarMenu";
+import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
  * The project page (Figma "Project detail page variations", D, Dec 2026).
@@ -23,7 +23,8 @@ import { MenuBarMenu, menuTitleClass, type MenuEntry } from "./MenuBarMenu";
  * notch, on project pages only. Left: back, the project's name (1470px+) and its menus (Story, Screens and
  * Docs drop down; Details opens an About This Mac window). Right: status items. The menus swap
  * what the page shows, so a project fits on one screen instead of a long scroll.
- * Narrower screens: the same bar sits at the top of the page as a toolbar, and the views stack.
+ * Tablets and phones follow their own Figma frames: back, name and visit beside the navbar
+ * (fixed in the phone's top corners), then a row of the same menus at 48px.
  * Content swaps use the notch's own blur swap, so the whole header speaks one motion language.
  */
 
@@ -38,6 +39,15 @@ const blurSwap = {
 };
 const swapTransition = { duration: 0.25, ease: [0.2, 0.8, 0.2, 1] } as const;
 const toneDot = { ok: "bg-ok", warn: "bg-warn", info: "bg-info" } as const;
+const circle =
+  "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-95";
+
+/** An icon from the Figma file, at its own size */
+function Icon({ src, w, h }: { src: string; w: number; h: number }) {
+  // eslint-disable-next-line @next/next/no-img-element -- icons from the design, at their own size
+  return <img src={src} alt="" aria-hidden width={w} height={h} />;
+}
+
 const pill =
   "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm transition-transform duration-150 active:scale-97";
 
@@ -64,8 +74,8 @@ export function ProjectExplorer({
   const [about, setAbout] = useState(false);
   const [share, setShare] = useState(false);
   const [reader, setReader] = useState<{ src: string; title: string } | null>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const detailsRef = useRef<HTMLButtonElement>(null);
+  const detailsBarRef = useRef<HTMLButtonElement>(null);
+  const detailsTouchRef = useRef<HTMLButtonElement>(null);
 
   const status = statusInfo[project.status];
   const subtitle = `${project.kind} · ${project.years}`;
@@ -87,14 +97,15 @@ export function ProjectExplorer({
   };
   const closeAbout = useCallback(() => {
     setAbout(false);
-    detailsRef.current?.focus({ preventScroll: true });
+    const bar = detailsBarRef.current;
+    (bar && bar.offsetParent !== null ? bar : detailsTouchRef.current)?.focus({ preventScroll: true });
   }, []);
 
   // A click anywhere outside the bar closes an open menu
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: PointerEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) setMenu(null);
+      if (!(e.target as Element | null)?.closest("[data-project-menus]")) setMenu(null);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
@@ -188,45 +199,76 @@ export function ProjectExplorer({
     "menubar:col-span-2 menubar:col-start-5 menubar:row-start-3",
   ][others.length];
 
+  // The four menu titles, in the desktop bar ("bar") or the tablet and phone row ("touch")
+  const menus = (kind: "bar" | "touch") => {
+    const titleClassName = kind === "bar" ? menuTitleClass : touchTitleClass;
+    const current = !menu && !about;
+    return (
+      <>
+        <MenuBarMenu id={`menu-story-${kind}`} title="Story" titleClassName={titleClassName} current={current && view !== "screens"} entries={storyEntries} {...menuProps("story")} />
+        <MenuBarMenu id={`menu-screens-${kind}`} title="Screens" titleClassName={titleClassName} current={current && view === "screens"} entries={screenEntries} {...menuProps("screens")} />
+        <MenuBarMenu id={`menu-docs-${kind}`} title="Docs" titleClassName={titleClassName} alignEnd={kind === "touch"} entries={docsEntries} {...menuProps("docs")} />
+        <button
+          ref={kind === "bar" ? detailsBarRef : detailsTouchRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={about}
+          onPointerEnter={() => menu && setMenu(null)}
+          onClick={() => {
+            setMenu(null);
+            setAbout((a) => !a);
+          }}
+          className={cn(titleClassName, "active:scale-97")}
+        >
+          Details
+        </button>
+      </>
+    );
+  };
+
+  // Tablets and phones: round 48px buttons with the Figma icons
+  const statusDot = locked ? (
+    <>
+      <LockKeyhole aria-hidden className="size-3.5" />
+      <span className="sr-only">Under NDA</span>
+    </>
+  ) : (
+    <>
+      {project.status === "live" ? <Icon src="/icons/project/live-dot.svg" w={8} h={8} /> : <span aria-hidden className={cn("size-2 shrink-0 rounded-full", toneDot[status.tone])} />}
+      <span className="sr-only">{status.label}</span>
+    </>
+  );
+  const shareButton = (
+    <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(circle, "border-notch bg-paper border")}>
+      <Icon src="/icons/project/arrow-up.svg" w={17.7656} h={22.1367} />
+    </button>
+  );
+  const visitButton =
+    primary && !locked ? (
+      <a href={primary.href} target="_blank" rel="noopener" aria-label={`${primary.label} (opens in a new tab)`} className={cn(circle, "bg-notch hover:bg-ink-soft")}>
+        <Icon src="/icons/project/arrow-up-right-white.svg" w={17.3086} h={17.2968} />
+      </a>
+    ) : null;
+
   return (
     <>
-      {/* ===== The menu bar ===== */}
+      {/* ===== Desktop: the menu bar on both sides of the notch ===== */}
       <div
-        ref={barRef}
-        className="border-line-strong bg-paper/85 menubar:fixed menubar:inset-x-0 menubar:top-0 menubar:z-29 menubar:h-12 menubar:rounded-none menubar:border-0 menubar:border-b menubar:border-line menubar:px-4 menubar:py-0 relative z-20 mx-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-3xl border p-1.5 backdrop-blur-xl"
+        data-project-menus
+        className="border-line bg-paper/85 menubar:flex fixed inset-x-0 top-0 z-29 hidden h-12 items-center justify-between gap-4 border-b px-4 backdrop-blur-xl"
       >
-        <nav aria-label={`${project.name} menu`} className="flex min-w-0 flex-wrap items-center gap-0.5">
+        <nav aria-label={`${project.name} menu`} className="flex min-w-0 items-center gap-0.5">
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(menuTitleClass, "px-2 active:scale-97")}>
             <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
-          <span title={project.name} className="text-caption menubar:hidden wide:block wide:max-w-24 hidden max-w-40 truncate pr-2.5 pl-0.5 font-semibold sm:block 2xl:max-w-32">
+          <span title={project.name} className="text-caption wide:block hidden max-w-24 truncate pr-2.5 pl-0.5 font-semibold 2xl:max-w-32">
             {project.name}
           </span>
-          {!locked && (
-            <>
-              <MenuBarMenu id="menu-story" title="Story" current={!menu && !about && view !== "screens"} entries={storyEntries} {...menuProps("story")} />
-              <MenuBarMenu id="menu-screens" title="Screens" current={!menu && !about && view === "screens"} entries={screenEntries} {...menuProps("screens")} />
-              <MenuBarMenu id="menu-docs" title="Docs" entries={docsEntries} {...menuProps("docs")} />
-              <button
-                ref={detailsRef}
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={about}
-                onPointerEnter={() => menu && setMenu(null)}
-                onClick={() => {
-                  setMenu(null);
-                  setAbout((a) => !a);
-                }}
-                className={cn(menuTitleClass, "active:scale-97")}
-              >
-                Details
-              </button>
-            </>
-          )}
+          {!locked && menus("bar")}
         </nav>
 
         <div className="text-caption flex items-center gap-0.5">
-          <span className="menubar:px-1.5 flex items-center gap-2 px-2.5 whitespace-nowrap">
+          <span className="flex items-center gap-2 px-1.5 whitespace-nowrap">
             {locked ? (
               <>
                 <LockKeyhole aria-hidden className="size-3.5" />
@@ -243,15 +285,14 @@ export function ProjectExplorer({
               </>
             )}
           </span>
-          {/* Wide screens leave the dates to Details: the bar has no room beside the notch */}
-          <span className="text-muted menubar:hidden hidden px-2.5 whitespace-nowrap sm:block">{project.years}</span>
+          {/* The dates live in Details here: the bar has no room for them beside the notch */}
           <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
             <Share aria-hidden strokeWidth={1.75} className="size-4" />
           </button>
-          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "menubar:px-1.5 px-2 active:scale-97")}>
+          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
             <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
-          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "menubar:px-1.5 px-2 active:scale-97")}>
+          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "px-1.5 active:scale-97")}>
             <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
           </Link>
           {primary && !locked && (
@@ -259,13 +300,76 @@ export function ProjectExplorer({
               href={primary.href}
               target="_blank"
               rel="noopener"
-              className="bg-notch text-paper hover:bg-ink-soft menubar:ml-0.5 menubar:h-7 menubar:px-3 ml-1 flex h-9 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap transition duration-150 active:scale-97"
+              className="bg-notch text-paper hover:bg-ink-soft ml-0.5 flex h-7 items-center gap-1.5 rounded-full px-3 whitespace-nowrap transition duration-150 active:scale-97"
             >
               {primary.short}
               <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
+        </div>
+      </div>
+
+
+      {/* ===== Phones (Figma "Portfolio", iPhone frame): back, name, status and dates, share and
+           visit, fixed where the logo and search sit on other pages ===== */}
+      <div className="short:absolute fixed inset-x-0 top-0 z-30 md:hidden">
+        <div className="safe-top-4 absolute inset-x-4 flex items-center gap-4">
+          <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(circle, "border-notch bg-paper border")}>
+            <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} />
+          </Link>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate font-medium">{project.name}</span>
+              {statusDot}
+            </span>
+            <span className="text-host-text text-xs">{project.years}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            {shareButton}
+            {visitButton}
+          </div>
+        </div>
+      </div>
+
+      {/* ===== Tablets (Figma "Portfolio", iPad frame): back and name, and visit, on the navbar's row.
+           Fixed beside the two pills from 1024px; under them on narrower tablets, where there's no room ===== */}
+      <div className="lg:px-gutter lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-8.5 lg:z-30 menubar:hidden hidden items-center justify-between gap-4 md:flex">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-5">
+          <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(circle, "-ml-4.5")}>
+            <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} />
+          </Link>
+          {/* Stops short of the pills: they start 329px left of the middle */}
+          <span title={project.name} className="truncate text-base font-medium lg:max-w-[calc(50vw-27rem)]">
+            {project.name}
+          </span>
+        </div>
+        <div className="pointer-events-auto">{visitButton}</div>
+      </div>
+
+      {/* ===== Tablets and phones: the menus, and on tablets the status, dates and share ===== */}
+      <div data-project-menus className="menubar:hidden relative z-20 -mx-2 flex items-center justify-between gap-4 pt-2 md:mx-0">
+        <nav aria-label={`${project.name} menu`} className="flex min-w-0 items-center gap-2">
+          {!locked && menus("touch")}
+        </nav>
+        <div className="hidden items-center gap-5 md:flex">
+          <div className="flex items-center">
+            <span className="flex h-12 items-center gap-1.5 px-4 text-sm font-medium whitespace-nowrap">
+              {locked ? (
+                <>
+                  <LockKeyhole aria-hidden className="size-3.5" />
+                  Under NDA
+                </>
+              ) : (
+                <>
+                  {project.status === "live" ? <Icon src="/icons/project/live-dot-9.svg" w={9} h={9} /> : <span aria-hidden className={cn("size-2 rounded-full", toneDot[status.tone])} />}
+                  {status.label}
+                </>
+              )}
+            </span>
+            <span className="text-host-text flex h-12 items-center px-4 text-sm font-medium whitespace-nowrap">{project.years}</span>
+          </div>
+          {shareButton}
         </div>
       </div>
 

@@ -149,6 +149,9 @@ export function Header({
   const [cover, setCover] = useState<"in" | "out" | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // A project page puts its own back, name, share and visit buttons in the phone's top corners
+  const onProject = /^\/projects\/[^/]+$/.test(pathname);
+
   const shape = reduce ? { duration: 0 } : spring;
   const swap = reduce ? { duration: 0 } : swapTransition;
   // Desktop: past the hero the notch tucks in to logo + icons, unless someone is using it
@@ -463,7 +466,7 @@ export function Header({
           {/* On short screens (phones held sideways) the top row scrolls away with the page */}
           <div
             style={{ viewTransitionName: "site-header" }}
-            className="short:absolute fixed inset-x-0 top-0 z-30"
+            className={cn("short:absolute fixed inset-x-0 top-0 z-30", onProject && "hidden")}
           >
             <Link
               href="/"

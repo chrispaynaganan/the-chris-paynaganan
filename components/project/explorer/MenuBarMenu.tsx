@@ -25,6 +25,10 @@ const easeOut = [0.23, 1, 0.32, 1] as const;
 export const menuTitleClass =
   "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-caption whitespace-nowrap transition-colors duration-150 hover:bg-placeholder aria-expanded:bg-placeholder-alt data-current:bg-placeholder-alt menubar:h-7";
 
+/** Tablets and phones (Figma "Portfolio", tablet and phone frames): 48px tall, 14px medium, a grey pill when current */
+export const touchTitleClass =
+  "flex h-12 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:bg-placeholder aria-expanded:bg-placeholder data-current:bg-placeholder";
+
 const itemClass =
   "flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-left text-caption outline-none hover:bg-notch hover:text-paper focus-visible:bg-notch focus-visible:text-paper menubar:h-7.5";
 
@@ -37,6 +41,8 @@ export function MenuBarMenu({
   onToggle,
   onPointAt,
   onClose,
+  titleClassName = menuTitleClass,
+  alignEnd = false,
 }: {
   id: string;
   title: string;
@@ -48,6 +54,10 @@ export function MenuBarMenu({
   /** Pointer moved onto the title (opens it when another menu is already open) */
   onPointAt: () => void;
   onClose: () => void;
+  /** menuTitleClass in the desktop bar, touchTitleClass on tablets and phones */
+  titleClassName?: string;
+  /** Open toward the left, for a menu near the right edge of a phone */
+  alignEnd?: boolean;
 }) {
   const reduce = useReducedMotion();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -100,7 +110,7 @@ export function MenuBarMenu({
             onToggle();
           }
         }}
-        className={cn(menuTitleClass, "active:scale-97")}
+        className={cn(titleClassName, "active:scale-97")}
       >
         {title}
       </button>
@@ -116,9 +126,9 @@ export function MenuBarMenu({
             animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: easeOut } }}
             exit={{ opacity: 0, transition: { duration: 0.12, ease: easeOut } }}
             // Grows from its title, not from the middle
-            style={{ transformOrigin: "top left" }}
+            style={{ transformOrigin: alignEnd ? "top right" : "top left" }}
             // Solid, not glass: the bar behind it already blurs, and a blur inside a blur shows nothing
-            className="border-card-line bg-paper shadow-float absolute top-full left-0 z-40 mt-1.5 flex w-60 flex-col rounded-xl border p-1.5"
+            className={cn("border-card-line bg-paper shadow-float absolute top-full z-40 mt-1.5 flex w-60 flex-col rounded-xl border p-1.5", alignEnd ? "right-0" : "left-0")}
           >
             {entries.map((entry) => {
               if (entry.kind === "separator") {
@@ -130,15 +140,19 @@ export function MenuBarMenu({
                   role: "menuitem",
                   tabIndex: -1,
                   onClick: () => close(false),
-                  className: cn(itemClass, "pl-3"),
+                  className: itemClass,
                 };
+                // The same empty check column as the other items, so every label lines up
+                const gap = <Check aria-hidden className="invisible size-3.5 shrink-0" />;
                 return entry.external ? (
                   <a key={entry.label} href={entry.href} target="_blank" rel="noopener" {...props}>
+                    {gap}
                     {entry.label}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
                   <Link key={entry.label} href={entry.href} {...props}>
+                    {gap}
                     {entry.label}
                   </Link>
                 );
