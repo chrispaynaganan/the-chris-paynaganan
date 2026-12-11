@@ -56,6 +56,9 @@
   --color-notch: #1b1b1b;
   --color-notch-raised: #393939;
   --color-notch-hint: #838383; /* 4.5:1 on the notch */
+  /* The project Story stage (Figma "Portfolio", MacBook frame) */
+  --color-stage: #232323;
+  --color-stage-muted: #8a8a8a; /* 4.6:1 on the stage */
   --color-live: #78ff7d;
   --color-live-text: #656565; /* 4.5:1 on --color-live */
 
@@ -212,6 +215,8 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    /* Full-bleed sections (the project Story stage) are 100vw, which counts a desktop scrollbar */
+    overflow-x: clip;
   }
   /* The page colour behind everything: Safari shows it past the page edges (overscroll, and the
      strip beside its side controls on iPhone Duo's outer display), so Chris for Business is black there too. */
@@ -247,6 +252,23 @@
   --lg-fill: var(--color-paper);
   --lg-foreground: var(--color-paper);
   --lg-ring: rgb(255 255 255 / 0.5);
+}
+
+/* The Story stage's depth of field: the wall goes soft away from its middle (Figma: tiles blur
+   2–10px toward the edges). A blur layer over the wall, clear in the middle. */
+.wall-depth {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: radial-gradient(ellipse 42% 46% at 38% 50%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 42% 46% at 38% 50%, transparent 55%, #000 100%);
+}
+
+/* …and no hard edge where the wall's box starts on the left or ends at the bottom */
+.wall-edge {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to top, transparent, #000 16%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to top, transparent, #000 16%);
+  mask-composite: intersect;
 }
 
 /* ===== View transitions (page-to-page motion) ===== */

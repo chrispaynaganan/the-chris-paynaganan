@@ -17,7 +17,7 @@ import { LockGate } from "../LockGate";
 import { AboutWindow } from "./AboutWindow";
 import { WallZoom } from "./WallZoom";
 import DriftWall, { type DriftWallItem } from "@/components/reactbits/DriftWall";
-import { projectWalls } from "@/content/walls";
+import { projectLogos, projectWalls } from "@/content/walls";
 import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
@@ -50,6 +50,12 @@ function Icon({ src, w, h, className }: { src: string; w: number; h: number; cla
   // eslint-disable-next-line @next/next/no-img-element -- icons from the design, at their own size
   return <img src={src} alt="" aria-hidden width={w} height={h} className={className} />;
 }
+
+// The stage's chapter wheel: blurred and fading the further a chapter is from the one you're on,
+// sharp on hover or keyboard focus
+const wheelItem =
+  "cursor-pointer text-3xl leading-tight font-medium tracking-tight blur-xs transition duration-200 hover:text-paper hover:blur-none focus-visible:text-paper focus-visible:blur-none";
+const wheelTone = ["text-paper/60", "text-paper/30", "text-paper/15"];
 
 const pill =
   "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm transition-transform duration-150 active:scale-97";
@@ -95,6 +101,10 @@ export function ProjectExplorer({
     },
     [entries.length],
   );
+  const pick = (i: number) => {
+    setInstant(false);
+    goChapter(i);
+  };
   const feature = (i: number) => {
     setShot(i);
     setView("screens");
@@ -446,8 +456,9 @@ export function ProjectExplorer({
                 aria-labelledby="chapter-title"
                 {...blurSwap}
                 transition={swap}
-                className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16"
               >
+                {/* Tablets and phones: the chapter beside (or above) the wall */}
+                <div className="menubar:hidden flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
                 <div className="flex flex-col gap-4.5 lg:w-120 lg:shrink-0">
                   <h1 className="text-muted text-sm">
                     {project.name} · {project.kind}
@@ -509,6 +520,87 @@ export function ProjectExplorer({
                     className="h-96 lg:h-140"
                   />
                   <p className="text-muted text-caption">Pages and close-ups from {project.name}. Click one to see it larger.</p>
+                </div>
+                </div>
+
+                {/* Desktop (Figma "Portfolio", MacBook frame): a dark stage the height of the window,
+                    edge to edge. The project's logo, the chapter and its text on the left, a rail
+                    marking where you are, the chapters before and after it fading and blurred; the
+                    wall drifts off the right edge, sharp in the middle and out of focus at the edges. */}
+                <div className="menubar:block bg-stage text-paper relative left-1/2 -mt-27 hidden h-svh min-h-180 w-screen -translate-x-1/2 overflow-hidden">
+                  <div className="wall-edge absolute top-1/5 bottom-1/12 left-[44%] -right-2/7">
+                    <DriftWall
+                      items={wall}
+                      onSelect={setZoom}
+                      label={`${project.name}: pages and close-ups. Choose one to see it larger.`}
+                      columns={5}
+                      tileWidth={270}
+                      tileHeight={180}
+                      gap={20}
+                      radius={16}
+                      tilt={10}
+                      turn={-12}
+                      roll={-3}
+                      depth={80}
+                      lift={48}
+                      fade={0.5}
+                      dim={0.95}
+                      overlayColor="#232323"
+                      tileBackground="#393939"
+                    />
+                    {/* Depth of field: everything away from the middle goes soft */}
+                    <div aria-hidden className="wall-depth pointer-events-none absolute inset-0" />
+                  </div>
+
+                  <div className="absolute inset-y-0 left-20 w-108">
+                    {projectLogos[project.slug] && (
+                      // eslint-disable-next-line @next/next/no-img-element -- a small logo at its own size
+                      <img src={projectLogos[project.slug]} alt={project.name} className="absolute top-36 left-0 h-13.5 w-auto max-w-60 object-contain object-left" />
+                    )}
+                    <h1 className="sr-only">
+                      {project.name} · {project.kind}
+                    </h1>
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.div key={chapter} {...blurSwap} transition={chapterSwap} className="absolute inset-x-0 top-[54%]">
+                        {/* The chapters before this one, nearest first, fading upward */}
+                        <ul className="absolute bottom-full left-0 mb-8 flex flex-col-reverse gap-4">
+                          {entries
+                            .map((e, i) => ({ e, i }))
+                            .slice(Math.max(0, chapter - 3), chapter)
+                            .reverse()
+                            .map(({ e, i }, n) => (
+                              <li key={e.label}>
+                                <button type="button" onClick={() => pick(i)} className={cn(wheelItem, wheelTone[n])}>
+                                  {e.label}
+                                </button>
+                              </li>
+                            ))}
+                        </ul>
+                        <h2 id="stage-chapter-title" className="text-5xl font-medium tracking-tight">
+                          {entry.label}
+                        </h2>
+                        <div className="relative mt-6">
+                          {/* Where you are among the chapters */}
+                          <span aria-hidden className="absolute top-0.5 -left-5 flex w-1.25 flex-col gap-1.25">
+                            {entries.map((e, i) => (
+                              <span key={e.label} className={cn("rounded-full transition-all duration-300", i === chapter ? "bg-paper/85 h-5.5" : "bg-paper/35 h-1.25")} />
+                            ))}
+                          </span>
+                          <p className="text-stage-muted text-base tracking-tight">{entry.body}</p>
+                        </div>
+                        {/* The chapters after it */}
+                        <ul className="mt-14 flex flex-col gap-4">
+                          {entries.slice(chapter + 1, chapter + 4).map((e, n) => (
+                            <li key={e.label}>
+                              <button type="button" onClick={() => pick(chapter + 1 + n)} className={cn(wheelItem, wheelTone[n])}>
+                                {e.label}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
                 </div>
               </motion.section>
             )}

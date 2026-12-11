@@ -77,3 +77,13 @@ export const projectWalls: Record<string, { src: string; label: string }[]> = {
     { src: "/projects/sailswipe/wall/10.webp", label: "Sign in" },
   ],
 };
+
+/** Each project's logo for the Story stage (dark), from the live sites; Hustle & Muscle's from the Figma file */
+export const projectLogos: Record<string, string> = {
+  "oh-yvi": "/projects/oh-yvi/logo.png",
+  "the-brahmans-journal": "/projects/the-brahmans-journal/logo.png",
+  "hustle-and-muscle": "/projects/hustle-and-muscle/logo.png",
+  "resonate": "/projects/resonate/logo.png",
+  "sailswipe": "/projects/sailswipe/logo.png",
+  "boses-filipina": "/projects/boses-filipina/logo.png",
+};
