@@ -517,6 +517,8 @@ export function Header({
                   x={goo.x}
                   y={goo.y}
                   mode={goo.mode}
+                  // Search opens more often than the site switch, so its symbiote is quicker
+                  duration={700}
                   color="var(--color-notch)"
                   onDone={() => {
                     if (goo.mode === "grow") setMobileOpen(true);
