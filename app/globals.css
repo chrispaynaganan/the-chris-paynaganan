@@ -101,6 +101,9 @@
      One container everywhere: up to 1512px wide, with side margins of 80px at a
      1512px window, shrinking with the window (5.29vw), never under 24px on phones. */
   --container-site: 94.5rem; /* 1512px */
+  /* Wide enough for the project menu bar on both sides of the notch (Figma variation D):
+     a 13-inch MacBook Air's default width and up */
+  --breakpoint-menubar: 91.875rem; /* 1470px */
   /* 60px at a 1512px window (the Figma home page), never under 24px on phones */
   --spacing-gutter: clamp(1.5rem, 3.968vw, 3.75rem);
 

@@ -1,0 +1,453 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, LockKeyhole, Share } from "lucide-react";
+import type { PassportStamp, Project, Screenshot } from "@/types/content";
+import { statusInfo } from "@/components/ui/StatusBadge";
+import { LiveDot } from "@/components/ui/LiveDot";
+import { PdfReader } from "@/components/reader/PdfReader";
+import { isPdf } from "@/lib/resource";
+import { cn } from "@/lib/cn";
+import { Shot } from "../Shot";
+import { PhotoTour } from "../PhotoTour";
+import { ShareDialog } from "../ShareDialog";
+import { LockGate } from "../LockGate";
+import { AboutWindow } from "./AboutWindow";
+import { MenuBarMenu, menuTitleClass, type MenuEntry } from "./MenuBarMenu";
+
+/*
+ * The project page (Figma "Project detail page variations", D, Dec 2026).
+ * Wide screens (menubar, 1440px+): a Mac-style menu bar runs along the top on both sides of the
+ * notch, on project pages only. Left: back, the project's name and its menus (Story, Screens and
+ * Docs drop down; Details opens an About This Mac window). Right: status items. The menus swap
+ * what the page shows, so a project fits on one screen instead of a long scroll.
+ * Narrower screens: the same bar sits at the top of the page as a toolbar, and the views stack.
+ * Content swaps use the notch's own blur swap, so the whole header speaks one motion language.
+ */
+
+type View = "story" | "screens" | "words";
+type Menu = "story" | "screens" | "docs" | null;
+type Neighbour = { slug: string; name: string };
+
+const blurSwap = {
+  initial: { opacity: 0, filter: "blur(6px)", scale: 0.98 },
+  animate: { opacity: 1, filter: "blur(0px)", scale: 1 },
+  exit: { opacity: 0, filter: "blur(6px)", scale: 0.98 },
+};
+const swapTransition = { duration: 0.25, ease: [0.2, 0.8, 0.2, 1] } as const;
+const toneDot = { ok: "bg-ok", warn: "bg-warn", info: "bg-info" } as const;
+const pill =
+  "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm transition-transform duration-150 active:scale-97";
+
+export function ProjectExplorer({
+  project,
+  stamps,
+  prev,
+  next,
+  url,
+  locked,
+}: {
+  project: Project;
+  stamps: PassportStamp[];
+  prev: Neighbour;
+  next: Neighbour;
+  url: string;
+  locked: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const [view, setView] = useState<View>("story");
+  const [chapter, setChapter] = useState(0);
+  const [shot, setShot] = useState(0);
+  const [menu, setMenu] = useState<Menu>(null);
+  const [about, setAbout] = useState(false);
+  const [share, setShare] = useState(false);
+  const [reader, setReader] = useState<{ src: string; title: string } | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLButtonElement>(null);
+
+  const status = statusInfo[project.status];
+  const subtitle = `${project.kind} · ${project.years}`;
+  const entries = project.entries;
+  const words = project.testimonials ?? [];
+  const shots: Screenshot[] = project.screenshots.length ? project.screenshots : [{ label: "Screenshot" }];
+  const swap = reduce ? { duration: 0 } : swapTransition;
+
+  const goChapter = useCallback(
+    (i: number) => {
+      setChapter((i + entries.length) % entries.length);
+      setView("story");
+    },
+    [entries.length],
+  );
+  const feature = (i: number) => {
+    setShot(i);
+    setView("screens");
+  };
+  const closeAbout = useCallback(() => {
+    setAbout(false);
+    detailsRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // A click anywhere outside the bar closes an open menu
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: PointerEvent) => {
+      if (!barRef.current?.contains(e.target as Node)) setMenu(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [menu]);
+
+  // The number keys jump between chapters, as the Story menu shows. No animation: keyboard
+  // actions should feel instant (Emil), so the swap is skipped for them.
+  const [instant, setInstant] = useState(false);
+  useEffect(() => {
+    if (locked) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable=true], dialog")) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1 || n > entries.length) return;
+      setInstant(true);
+      goChapter(n - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [entries.length, goChapter, locked]);
+  const chapterSwap = instant ? { duration: 0 } : swap;
+
+  // Docs: a PDF opens in the reader, anything else goes to the project's documentation page
+  const docEntry = (label: string, src: string | undefined, page: string): MenuEntry =>
+    isPdf(src)
+      ? { kind: "action", label, onSelect: () => setReader({ src: src!, title: `${project.name} · ${label}` }) }
+      : { kind: "link", label, href: `/projects/${project.slug}/${page}` };
+
+  const storyEntries: MenuEntry[] = [
+    ...entries.map<MenuEntry>((e, i) => ({
+      kind: "radio",
+      label: e.label,
+      checked: view === "story" && i === chapter,
+      shortcut: i < 9 ? String(i + 1) : undefined,
+      onSelect: () => {
+        setInstant(false);
+        goChapter(i);
+      },
+    })),
+    ...(words.length
+      ? ([
+          { kind: "separator", id: "words" },
+          { kind: "radio", label: "Kind words", checked: view === "words", onSelect: () => setView("words") },
+        ] as MenuEntry[])
+      : []),
+  ];
+  const screenEntries: MenuEntry[] = shots.map((s, i) => ({
+    kind: "radio",
+    label: s.label,
+    checked: view === "screens" && i === shot,
+    onSelect: () => feature(i),
+  }));
+  const docsEntries: MenuEntry[] = [
+    docEntry("Documentation", project.docsUrl, "documentation"),
+    docEntry("Design system", project.designSystemUrl, "design-system"),
+  ];
+
+  // The one action that matters most for this project
+  const primary = project.liveUrl
+    ? { label: "Visit site", short: "Visit site", href: project.liveUrl }
+    : project.previewUrl || project.previewMobileUrl
+      ? { label: "Try the preview", short: "Preview", href: (project.previewUrl ?? project.previewMobileUrl)! }
+      : null;
+
+  const menuProps = (name: Exclude<Menu, null>) => ({
+    open: menu === name,
+    onToggle: () => setMenu(menu === name ? null : name),
+    onPointAt: () => menu && menu !== name && setMenu(name),
+    onClose: () => setMenu(null),
+  });
+
+  const entry = entries[chapter];
+  const chapterShot = shots[chapter % shots.length];
+  const others = shots.map((s, i) => ({ s, i })).filter(({ i }) => i !== shot).slice(0, 4);
+  // The bento on wide screens: up to two small tiles in the right column, the rest along the
+  // bottom row, and the "see it for real" tile filling whatever the bottom row has left
+  const threeRows = others.length >= 2;
+  const slots = [
+    "menubar:col-start-5 menubar:row-start-1",
+    "menubar:col-start-5 menubar:row-start-2",
+    "menubar:col-start-1 menubar:row-start-3",
+    "menubar:col-start-3 menubar:row-start-3",
+  ];
+  const infoSlot = [
+    "menubar:col-span-2 menubar:col-start-5 menubar:row-span-2 menubar:row-start-1",
+    "menubar:col-span-2 menubar:col-start-5 menubar:row-start-2",
+    "menubar:col-span-6 menubar:col-start-1 menubar:row-start-3",
+    "menubar:col-span-4 menubar:col-start-3 menubar:row-start-3",
+    "menubar:col-span-2 menubar:col-start-5 menubar:row-start-3",
+  ][others.length];
+
+  return (
+    <>
+      {/* ===== The menu bar ===== */}
+      <div
+        ref={barRef}
+        className="border-line-strong bg-paper/85 menubar:fixed menubar:inset-x-0 menubar:top-0 menubar:z-29 menubar:h-12 menubar:rounded-none menubar:border-0 menubar:border-b menubar:border-line menubar:px-4 menubar:py-0 relative z-20 mx-auto flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-3xl border p-1.5 backdrop-blur-xl"
+      >
+        <nav aria-label={`${project.name} menu`} className="flex min-w-0 flex-wrap items-center gap-0.5">
+          <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(menuTitleClass, "px-2 active:scale-97")}>
+            <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          </Link>
+          <span title={project.name} className="text-caption menubar:max-w-24 hidden max-w-40 truncate pr-2.5 pl-0.5 font-semibold sm:block 2xl:max-w-32">
+            {project.name}
+          </span>
+          {!locked && (
+            <>
+              <MenuBarMenu id="menu-story" title="Story" current={!menu && !about && view !== "screens"} entries={storyEntries} {...menuProps("story")} />
+              <MenuBarMenu id="menu-screens" title="Screens" current={!menu && !about && view === "screens"} entries={screenEntries} {...menuProps("screens")} />
+              <MenuBarMenu id="menu-docs" title="Docs" entries={docsEntries} {...menuProps("docs")} />
+              <button
+                ref={detailsRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={about}
+                onPointerEnter={() => menu && setMenu(null)}
+                onClick={() => {
+                  setMenu(null);
+                  setAbout((a) => !a);
+                }}
+                className={cn(menuTitleClass, "active:scale-97")}
+              >
+                Details
+              </button>
+            </>
+          )}
+        </nav>
+
+        <div className="text-caption flex items-center gap-0.5">
+          <span className="flex items-center gap-2 px-2.5 whitespace-nowrap">
+            {locked ? (
+              <>
+                <LockKeyhole aria-hidden className="size-3.5" />
+                Under NDA
+              </>
+            ) : (
+              <>
+                {project.status === "live" ? (
+                  <LiveDot className="size-1.5" />
+                ) : (
+                  <span aria-hidden className={cn("size-1.5 rounded-full", toneDot[status.tone])} />
+                )}
+                {status.label}
+              </>
+            )}
+          </span>
+          {/* Wide screens leave the dates to Details: the bar has no room beside the notch */}
+          <span className="text-muted menubar:hidden hidden px-2.5 whitespace-nowrap sm:block">{project.years}</span>
+          <button type="button" onClick={() => setShare(true)} aria-label={`Share ${project.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+            <Share aria-hidden strokeWidth={1.75} className="size-4" />
+          </button>
+          <Link href={`/projects/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`Previous project: ${prev.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+            <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          </Link>
+          <Link href={`/projects/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`Next project: ${next.name}`} className={cn(menuTitleClass, "px-2 active:scale-97")}>
+            <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
+          </Link>
+          {primary && !locked && (
+            <a
+              href={primary.href}
+              target="_blank"
+              rel="noopener"
+              className="bg-notch text-paper hover:bg-ink-soft ml-1 flex h-9 items-center gap-1.5 rounded-full px-3.5 whitespace-nowrap transition duration-150 active:scale-97 menubar:h-7"
+            >
+              {primary.short}
+              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* ===== What the menus show ===== */}
+      <div className="menubar:min-h-[calc(100svh-3.75rem)] menubar:justify-center flex flex-col pt-8 pb-4">
+        {locked ? (
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+            <h1 className="text-section text-center font-medium">
+              {project.name}: {project.kind}
+            </h1>
+            <LockGate slug={project.slug} name={project.name} />
+          </div>
+        ) : (
+          <AnimatePresence mode="popLayout" initial={false}>
+            {view === "story" && entry && (
+              <motion.section
+                key="story"
+                aria-labelledby="chapter-title"
+                {...blurSwap}
+                transition={swap}
+                className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16"
+              >
+                <div className="flex flex-col gap-4.5 lg:w-120 lg:shrink-0">
+                  <h1 className="text-muted text-sm">
+                    {project.name} · {project.kind}
+                  </h1>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div key={chapter} {...blurSwap} transition={chapterSwap} className="flex flex-col gap-4.5">
+                      <p className="text-muted text-caption flex items-center gap-2.5">
+                        <span className="bg-notch text-paper flex h-6 items-center rounded-full px-2.5 text-xs">
+                          {chapter + 1} of {entries.length}
+                        </span>
+                        {entry.date}
+                      </p>
+                      <h2 id="chapter-title" className="text-5xl font-medium tracking-tight">
+                        {entry.label}
+                      </h2>
+                      <p className="text-body text-lg leading-relaxed lg:text-xl">{entry.body}</p>
+                    </motion.div>
+                  </AnimatePresence>
+                  <div className="flex items-center gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInstant(false);
+                        goChapter(chapter - 1);
+                      }}
+                      aria-label="Previous chapter"
+                      className={cn(pill, "border-line-strong hover:bg-surface size-11 border px-0")}
+                    >
+                      <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInstant(false);
+                        goChapter(chapter + 1);
+                      }}
+                      className={cn(pill, "bg-notch text-paper hover:bg-ink-soft")}
+                    >
+                      {chapter === entries.length - 1 ? "Back to the start" : `Next: ${entries[chapter + 1].label}`}
+                    </button>
+                  </div>
+                </div>
+                <figure className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div key={chapterShot.label} {...blurSwap} transition={chapterSwap}>
+                      <Shot shot={chapterShot} name={project.name} eager highPriority={chapter === 0} className="rounded-card aspect-video" sizes="(min-width: 1024px) 60vw, 100vw" />
+                    </motion.div>
+                  </AnimatePresence>
+                  <figcaption className="text-muted text-caption">{chapterShot.label}</figcaption>
+                </figure>
+              </motion.section>
+            )}
+
+            {view === "screens" && (
+              <motion.section key="screens" aria-labelledby="screens-title" {...blurSwap} transition={swap} className="flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                  <h1 id="screens-title" className="text-3xl font-medium">
+                    Screens
+                  </h1>
+                  <span className="text-muted text-sm">
+                    {project.screenshots.length} from {project.name}
+                  </span>
+                </div>
+                {/* A bento: the chosen screen takes the big tile, a click on any other swaps it in */}
+                <div className={cn("menubar:grid-cols-6 grid grid-cols-2 gap-3", threeRows ? "menubar:aspect-2/1 menubar:grid-rows-3" : "menubar:aspect-3/1 menubar:grid-rows-2")}>
+                  <div className="rounded-panel bg-placeholder menubar:col-span-4 menubar:row-span-2 menubar:aspect-auto relative col-span-2 aspect-video overflow-hidden">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.div key={shot} {...blurSwap} transition={swap} className="absolute inset-0">
+                        <Shot shot={shots[shot]} name={project.name} eager className="size-full" sizes="(min-width: 1440px) 66vw, 100vw" />
+                      </motion.div>
+                    </AnimatePresence>
+                    <span className="bg-paper/90 text-caption absolute bottom-4 left-4 flex h-8 items-center rounded-full px-3.5 backdrop-blur-xl">
+                      {shots[shot].label}
+                    </span>
+                    {project.screenshots.length > 1 && <PhotoTour name={project.name} shots={project.screenshots} />}
+                  </div>
+                  {others.map(({ s, i }, n) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => feature(i)}
+                      aria-label={`Show ${s.label} large`}
+                      className={cn(
+                        "group rounded-card bg-placeholder menubar:col-span-2 menubar:aspect-auto relative aspect-video cursor-pointer overflow-hidden transition-transform duration-200 active:scale-98",
+                        slots[n],
+                      )}
+                    >
+                      <Shot shot={s} eager className="size-full transition-transform duration-500 ease-soft group-hover:scale-103" sizes="(min-width: 1440px) 30vw, 50vw" />
+                      <span className="bg-paper/90 absolute bottom-3 left-3 flex h-7 items-center rounded-full px-3 text-xs backdrop-blur-xl">{s.label}</span>
+                    </button>
+                  ))}
+                  <div className={cn("rounded-card bg-notch text-paper col-span-2 flex flex-col justify-between gap-5 p-6", infoSlot)}>
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-on-dark-muted text-caption flex items-center gap-2">
+                        {project.status === "live" ? <LiveDot className="size-1.5" /> : <span aria-hidden className={cn("size-1.5 rounded-full", toneDot[status.tone])} />}
+                        {status.label} · {project.years}
+                      </span>
+                      <span className="text-2xl font-medium">{project.liveUrl ? "See it for real" : primary ? "Try the preview" : "Read how it was built"}</span>
+                      <span className="text-on-dark-muted text-sm">{status.note}</span>
+                    </div>
+                    {primary ? (
+                      <a href={primary.href} target="_blank" rel="noopener" className={cn(pill, "bg-paper text-ink self-start font-medium")}>
+                        {primary.label}
+                        <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-4" />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      <button type="button" onClick={() => setAbout(true)} className={cn(pill, "bg-paper text-ink self-start font-medium")}>
+                        See the details
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </motion.section>
+            )}
+
+            {view === "words" && (
+              <motion.section key="words" aria-labelledby="words-title" {...blurSwap} transition={swap} className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+                <h1 id="words-title" className="text-3xl font-medium">
+                  Kind words
+                </h1>
+                <ul className="flex flex-col gap-4">
+                  {words.map((t, n) => (
+                    <li key={`${t.name}-${n}`}>
+                      <figure className="rounded-card border-line-strong flex flex-col gap-5 border p-6">
+                        <blockquote className="text-lg">“{t.quote.trim()}”</blockquote>
+                        {(t.name || t.role) && (
+                          <figcaption className="flex flex-col">
+                            {t.name && <span className="font-medium">{t.name}</span>}
+                            {t.role && <span className="text-muted text-sm">{t.role}</span>}
+                          </figcaption>
+                        )}
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </motion.section>
+            )}
+          </AnimatePresence>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {about && (
+          <AboutWindow
+            key="about"
+            project={project}
+            stamps={stamps}
+            onClose={closeAbout}
+            docs={
+              isPdf(project.docsUrl)
+                ? { open: () => setReader({ src: project.docsUrl!, title: `${project.name} · Documentation` }) }
+                : { href: `/projects/${project.slug}/documentation` }
+            }
+          />
+        )}
+      </AnimatePresence>
+
+      <ShareDialog open={share} onClose={() => setShare(false)} url={url} title={project.name} subtitle={subtitle} />
+      {reader && <PdfReader open onClose={() => setReader(null)} src={reader.src} title={reader.title} />}
+    </>
+  );
+}
