@@ -15,12 +15,15 @@ export function WallZoom({
   onIndex,
   onClose,
   name,
+  fit = "cover",
 }: {
   items: { src: string; label: string }[];
   index: number;
   onIndex: (i: number) => void;
   onClose: () => void;
   name: string;
+  /** "contain" shows the whole image (the gallery's tall and wide pieces); the wall's tiles fill the frame */
+  fit?: "cover" | "contain";
 }) {
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -71,8 +74,8 @@ export function WallZoom({
         onClick={(e) => e.stopPropagation()}
         className="m-0 flex w-full max-w-5xl flex-col gap-4"
       >
-        <div className="rounded-panel bg-placeholder relative aspect-3/2 overflow-hidden">
-          <Image key={item.src} src={item.src} alt={item.label} fill sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" priority unoptimized={item.src.startsWith("/nda/")} />
+        <div className={`rounded-panel relative aspect-3/2 overflow-hidden ${fit === "contain" ? "bg-stage" : "bg-placeholder"}`}>
+          <Image key={item.src} src={item.src} alt={item.label} fill sizes="(min-width: 1024px) 64rem, 100vw" className={fit === "contain" ? "object-contain" : "object-cover"} priority unoptimized={item.src.startsWith("/nda/")} />
         </div>
         <figcaption className="text-paper flex items-center justify-between gap-4">
           <span className="text-sm">

@@ -28,6 +28,7 @@ export function Passport({ stamps, compact = false }: { stamps: PassportStamp[];
                 transition={{ duration: 0.7, ease: "easeOut", delay: (i % 5) * 0.08 + 0.18 }}
               />
             )}
+            <StampLink href={!compact && s.earned && s.projects[0] ? `/projects/${s.projects[0].slug}` : undefined} label={s.earned && s.projects[0] ? `${s.label}: open ${s.projects[0].name}` : s.label}>
             <motion.div
               className="w-full mix-blend-multiply"
               initial={reduce ? { rotate: tilt } : { opacity: 0, scale: 1.7, rotate: tilt - 14 }}
@@ -36,8 +37,9 @@ export function Passport({ stamps, compact = false }: { stamps: PassportStamp[];
               transition={{ type: "spring", stiffness: 420, damping: 20, delay: reduce ? 0 : (i % 5) * 0.08 }}
               whileHover={s.earned ? { scale: 1.06, rotate: 0 } : undefined}
             >
-              <StampMark stamp={s} />
+              <StampMark stamp={s} decorative={!!(!compact && s.earned && s.projects[0])} />
             </motion.div>
+            </StampLink>
             </div>
             {!compact && (
               <div className="flex flex-col gap-0.5">
@@ -62,5 +64,15 @@ export function Passport({ stamps, compact = false }: { stamps: PassportStamp[];
         );
       })}
     </ul>
+  );
+}
+
+/** An earned stamp opens its (first) project; the names under it link to every one. */
+function StampLink({ href, label, children }: { href?: string; label: string; children: React.ReactNode }) {
+  if (!href) return <>{children}</>;
+  return (
+    <Link href={href} aria-label={label} className="block rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+      {children}
+    </Link>
   );
 }
