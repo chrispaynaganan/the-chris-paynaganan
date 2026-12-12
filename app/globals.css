@@ -6,6 +6,8 @@
 /* Fonts come from next/font in app/layout.tsx */
 @theme inline {
   --font-sans: var(--font-livvic), ui-sans-serif, system-ui, sans-serif;
+  /* Oh, Yvi!'s heading face, for its samples on the Systems page (a system font) */
+  --font-georgia: Georgia, Gelasio, serif;
   --font-studio: var(--font-livvic), ui-sans-serif, system-ui, sans-serif;
 }
 
