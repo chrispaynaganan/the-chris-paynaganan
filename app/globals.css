@@ -278,6 +278,24 @@
   transform-origin: top;
   animation: chapter-fill 8s linear forwards;
 }
+.chapter-fill-x {
+  transform-origin: left;
+  animation: chapter-fill-x 8s linear forwards;
+}
+@keyframes chapter-fill-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* Tablets and phones: the wall fades out at the bottom of the Story view instead of stopping hard */
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 25%);
+  mask-image: linear-gradient(to top, transparent, #000 25%);
+}
+/* Tablets and phones: the row of chapters fades out to the right */
+.fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 70%, transparent);
+  mask-image: linear-gradient(to right, #000 70%, transparent);
+}
 @keyframes chapter-fill {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }

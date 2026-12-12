@@ -16,6 +16,7 @@ import { ShareDialog } from "../ShareDialog";
 import { LockGate } from "../LockGate";
 import { AboutWindow } from "./AboutWindow";
 import { WallZoom } from "./WallZoom";
+import { TouchWall } from "./TouchWall";
 import DriftWall, { type DriftWallItem } from "@/components/reactbits/DriftWall";
 import { darkStages, projectLogos, projectWalls } from "@/content/walls";
 import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
@@ -437,7 +438,7 @@ export function ProjectExplorer({
            Fixed beside the two pills from 1024px; under them on narrower tablets, where there's no room.
            Back and name invert against what's behind them, like the phone's name above. ===== */}
       <div className="lg:contents menubar:hidden hidden items-center justify-between gap-4 md:flex">
-        <div className="lg:left-gutter text-paper flex min-w-0 items-center gap-5 mix-blend-difference lg:fixed lg:top-8.5 lg:z-30">
+        <div className="lg:left-gutter text-paper relative z-20 flex min-w-0 items-center gap-5 mix-blend-difference lg:fixed lg:top-8.5 lg:z-30">
           <Link href="/" transitionTypes={["nav-back"]} aria-label="All projects" className={cn(circle, "-ml-4.5")}>
             <Icon src="/icons/project/chevron-left.svg" w={11.4609} h={20.3438} className="invert" />
           </Link>
@@ -446,7 +447,7 @@ export function ProjectExplorer({
             {project.name}
           </span>
         </div>
-        {visitButton && <div className="lg:right-gutter lg:fixed lg:top-8.5 lg:z-30">{visitButton}</div>}
+        {visitButton && <div className="lg:right-gutter relative z-20 lg:fixed lg:top-8.5 lg:z-30">{visitButton}</div>}
       </div>
 
       {/* ===== Tablets and phones: the menus, and on tablets the status, dates and share ===== */}
@@ -493,70 +494,86 @@ export function ProjectExplorer({
                 {...blurSwap}
                 transition={swap}
               >
-                {/* Tablets and phones: the chapter beside (or above) the wall */}
-                <div className="menubar:hidden flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-16">
-                <div className="flex flex-col gap-4.5 lg:w-120 lg:shrink-0">
-                  <h1 className="text-muted text-sm">
+                {/* Tablets and phones: the wall runs from the top of the page (under the navbar's
+                    gradual blur) down behind everything; the menus and the chapter sit on top of it,
+                    so some pictures pass under the text. The chapters read across, the current one
+                    first and the next ones fading and blurred to the right. */}
+                <div className="menubar:hidden relative flex min-h-140 flex-col md:min-h-160">
+                  <TouchWall>
+                    <DriftWall
+                      items={wall}
+                      onSelect={setZoom}
+                      label={`${project.name}: pages and close-ups. Choose one to see it larger.`}
+                      columns={6}
+                      tileWidth={190}
+                      tileHeight={127}
+                      gap={14}
+                      radius={14}
+                      tilt={10}
+                      turn={-12}
+                      roll={-3}
+                      depth={60}
+                      lift={40}
+                      fade={0.35}
+                      dim={0.9}
+                      parallax={0}
+                      overlayColor="#ffffff"
+                      tileBackground="var(--color-placeholder)"
+                    />
+                  </TouchWall>
+                  <h1 className="sr-only">
                     {project.name} · {project.kind}
                   </h1>
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div key={chapter} {...blurSwap} transition={chapterSwap} className="flex flex-col gap-4.5">
-                      <p className="text-muted text-caption flex items-center gap-2.5">
-                        <span className="bg-notch text-paper flex h-6 items-center rounded-full px-2.5 text-xs">
-                          {chapter + 1} of {entries.length}
-                        </span>
-                        {entry.date}
-                      </p>
-                      <h2 id="chapter-title" className="text-5xl font-medium tracking-tight">
-                        {entry.label}
-                      </h2>
-                      <p className="text-body text-lg leading-relaxed lg:text-xl">{entry.body}</p>
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="flex items-center gap-2.5 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInstant(false);
-                        goChapter(chapter - 1);
-                      }}
-                      aria-label="Previous chapter"
-                      className={cn(pill, "border-line-strong hover:bg-surface size-11 border px-0")}
-                    >
-                      <ChevronLeft aria-hidden strokeWidth={1.75} className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInstant(false);
-                        goChapter(chapter + 1);
-                      }}
-                      className={cn(pill, "bg-notch text-paper hover:bg-ink-soft")}
-                    >
-                      {chapter === entries.length - 1 ? "Back to the start" : `Next: ${entries[chapter + 1].label}`}
-                    </button>
+                  <div
+                    className="pointer-events-none relative z-10 flex flex-col"
+                    onPointerEnter={() => setReading(true)}
+                    onPointerLeave={() => setReading(false)}
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.div key={chapter} {...blurSwap} transition={chapterSwap} className="flex flex-col gap-5">
+                        <div className="fade-right flex items-baseline gap-6 overflow-hidden whitespace-nowrap md:gap-10">
+                          <h2 id="chapter-title" className="shrink-0 text-4xl font-medium tracking-tight md:text-5xl">
+                            {entry.label}
+                          </h2>
+                          {entries.slice(chapter + 1, chapter + 4).map((e, n) => (
+                            <button
+                              key={e.label}
+                              type="button"
+                              onClick={() => pick(chapter + 1 + n)}
+                              className={cn(wheelItem, stageTheme.light.wheel, stageTheme.light.tone[n], "pointer-events-auto shrink-0 text-2xl md:text-3xl")}
+                            >
+                              {e.label}
+                            </button>
+                          ))}
+                        </div>
+                        {/* Where you are, across: the current pill fills over 8 seconds (tap to pause) */}
+                        <button
+                          type="button"
+                          onClick={() => setHeld((h) => !h)}
+                          aria-pressed={held}
+                          aria-label={held ? "Play the chapters" : "Pause the chapters"}
+                          className="pointer-events-auto -my-3 flex cursor-pointer items-center self-start py-3"
+                        >
+                          <span className="flex h-1.25 gap-1.25">
+                            {entries.map((e, i) =>
+                              i === chapter ? (
+                                <span key={e.label} className="bg-ink/25 relative w-5.5 overflow-hidden rounded-full">
+                                  <span
+                                    className={cn("bg-ink/80 absolute inset-0 rounded-full", autoplay && "chapter-fill-x")}
+                                    style={autoplay ? { animationPlayState: paused ? "paused" : "running" } : undefined}
+                                    onAnimationEnd={() => pick(chapter + 1)}
+                                  />
+                                </span>
+                              ) : (
+                                <span key={e.label} className="bg-ink/25 w-1.25 rounded-full" />
+                              ),
+                            )}
+                          </span>
+                        </button>
+                        <p className="text-body text-lg leading-relaxed md:text-xl">{entry.body}</p>
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
-                </div>
-                {/* The wall stays put while the chapters change: one drifting view of the whole project */}
-                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                  <DriftWall
-                    items={wall}
-                    onSelect={setZoom}
-                    label={`${project.name}: pages and close-ups. Choose one to see it larger.`}
-                    columns={5}
-                    tileWidth={220}
-                    tileHeight={147}
-                    gap={16}
-                    radius={16}
-                    lift={48}
-                    fade={0.45}
-                    dim={0.95}
-                    overlayColor="rgb(255 255 255 / 0.4)"
-                    tileBackground="var(--color-placeholder)"
-                    className="h-96 lg:h-140"
-                  />
-                  <p className="text-muted text-caption">Pages and close-ups from {project.name}. Click one to see it larger.</p>
-                </div>
                 </div>
 
                 {/* Desktop (Figma "Portfolio", MacBook frame): a stage the height of the window (dark
