@@ -124,6 +124,14 @@ export function ProjectExplorer({
     [entries.length],
   );
   const theme = stageTheme[darkStages.has(project.slug) ? "dark" : "light"];
+
+  // The stage moves to the next chapter every 8 seconds (the rail's fill is the timer). It holds
+  // while you read (pointer over the text, or keyboard focus there), while anything is open on top,
+  // and when you pause it; with reduced motion it doesn't move on by itself at all.
+  const [held, setHeld] = useState(false);
+  const [reading, setReading] = useState(false);
+  const autoplay = !reduce && entries.length > 1;
+  const paused = held || reading || !!menu || about || share || zoom !== null || !!reader;
   const pick = (i: number) => {
     setInstant(false);
     goChapter(i);
@@ -220,7 +228,12 @@ export function ProjectExplorer({
   // The Story view's drifting wall: pages and close-ups captured from the live site (content/walls.ts),
   // or the screenshots. The wall shows small copies; the zoom shows the full picture.
   const wallFull = projectWalls[project.slug] ?? project.screenshots.filter((s) => s.src).map((s) => ({ src: s.src!, label: s.label }));
-  const wall: DriftWallItem[] = wallFull.map((w) => ({ image: `/_next/image?url=${encodeURIComponent(w.src)}&w=640&q=75`, title: w.label }));
+  // Small copies through Next's image optimiser; NDA pictures (/nda/…) go straight to their route,
+  // which checks the visitor's unlock cookie (the optimiser fetches without it, so they'd fail)
+  const wall: DriftWallItem[] = wallFull.map((w) => ({
+    image: w.src.startsWith("/nda/") ? w.src : `/_next/image?url=${encodeURIComponent(w.src)}&w=640&q=75`,
+    title: w.label,
+  }));
   const others = shots.map((s, i) => ({ s, i })).filter(({ i }) => i !== shot).slice(0, 4);
   // The bento on wide screens: up to two small tiles in the right column, the rest along the
   // bottom row, and the "see it for real" tile filling whatever the bottom row has left
@@ -576,10 +589,17 @@ export function ProjectExplorer({
                     <div aria-hidden className="wall-depth pointer-events-none absolute inset-0" />
                   </div>
 
-                  <div className="absolute inset-y-0 left-20 w-108">
+                  <div
+                    className="absolute inset-y-0 left-20 w-108"
+                    // Reading (pointer over the text) or using the keyboard here holds the chapter
+                    onPointerEnter={() => setReading(true)}
+                    onPointerLeave={() => setReading(false)}
+                    onFocus={() => setReading(true)}
+                    onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setReading(false)}
+                  >
                     {projectLogos[project.slug] && (
                       // eslint-disable-next-line @next/next/no-img-element -- a small logo at its own size
-                      <img src={projectLogos[project.slug]} alt={project.name} className="absolute top-36 left-0 h-13.5 w-auto max-w-60 object-contain object-left" />
+                      <img src={projectLogos[project.slug]} alt={project.name} className="absolute top-36 left-0 max-h-13.5 w-auto max-w-60 object-contain object-left" />
                     )}
                     <h1 className="sr-only">
                       {project.name} · {project.kind}
@@ -604,12 +624,33 @@ export function ProjectExplorer({
                           {entry.label}
                         </h2>
                         <div className="relative mt-6">
-                          {/* Where you are among the chapters */}
-                          <span aria-hidden className="absolute top-0.5 -left-5 flex w-1.25 flex-col gap-1.25">
-                            {entries.map((e, i) => (
-                              <span key={e.label} className={cn("rounded-full transition-all duration-300", i === chapter ? cn(theme.on, "h-5.5") : cn(theme.off, "h-1.25"))} />
-                            ))}
-                          </span>
+                          {/* Where you are among the chapters. The current one fills over 8 seconds, then
+                              the next chapter comes up; the fill is the timer (CSS animation), so it pauses
+                              with it. Click the rail to pause or play. */}
+                          <button
+                            type="button"
+                            onClick={() => setHeld((h) => !h)}
+                            aria-pressed={held}
+                            aria-label={held ? "Play the chapters" : "Pause the chapters"}
+                            className="absolute -top-1 -left-7 flex w-5 cursor-pointer justify-center py-1.5"
+                          >
+                            <span className="flex w-1.25 flex-col gap-1.25">
+                              {entries.map((e, i) =>
+                                i === chapter ? (
+                                  <span key={e.label} className={cn("relative h-5.5 overflow-hidden rounded-full", theme.off)}>
+                                    <span
+                                      key={`fill-${chapter}`}
+                                      className={cn("absolute inset-0 rounded-full", theme.on, autoplay && "chapter-fill")}
+                                      style={autoplay ? { animationPlayState: paused ? "paused" : "running" } : undefined}
+                                      onAnimationEnd={() => pick(chapter + 1)}
+                                    />
+                                  </span>
+                                ) : (
+                                  <span key={e.label} className={cn("h-1.25 rounded-full transition-colors duration-300", theme.off)} />
+                                ),
+                              )}
+                            </span>
+                          </button>
                           <p className={cn("text-base tracking-tight", theme.body)}>{entry.body}</p>
                         </div>
                         {/* The chapters after it */}

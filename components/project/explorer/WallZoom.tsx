@@ -72,7 +72,7 @@ export function WallZoom({
         className="m-0 flex w-full max-w-5xl flex-col gap-4"
       >
         <div className="rounded-panel bg-placeholder relative aspect-3/2 overflow-hidden">
-          <Image key={item.src} src={item.src} alt={item.label} fill sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" priority />
+          <Image key={item.src} src={item.src} alt={item.label} fill sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" priority unoptimized={item.src.startsWith("/nda/")} />
         </div>
         <figcaption className="text-paper flex items-center justify-between gap-4">
           <span className="text-sm">

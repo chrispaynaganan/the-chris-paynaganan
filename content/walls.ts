@@ -4,6 +4,19 @@
  * A project without an entry here uses its screenshots.
  */
 export const projectWalls: Record<string, { src: string; label: string }[]> = {
+  // Under NDA: crops of its own screenshots, kept in /private and served by /nda/… only once unlocked
+  cishifts: [
+    { src: "/nda/cishifts/wall-01.webp", label: "Clinic calendar" },
+    { src: "/nda/cishifts/wall-02.webp", label: "Shift popover" },
+    { src: "/nda/cishifts/wall-03.webp", label: "Open shift form" },
+    { src: "/nda/cishifts/wall-04.webp", label: "Assigning nurses" },
+    { src: "/nda/cishifts/wall-05.webp", label: "Clinic sign-up" },
+    { src: "/nda/cishifts/wall-06.webp", label: "Holistic Care, Redefined." },
+    { src: "/nda/cishifts/wall-07.webp", label: "Nurse app: finding shifts" },
+    { src: "/nda/cishifts/wall-08.webp", label: "Open shifts" },
+    { src: "/nda/cishifts/wall-09.webp", label: "Nurse app: working a shift" },
+    { src: "/nda/cishifts/wall-10.webp", label: "Break timer" },
+  ],
   "resonate": [
     { src: "/projects/resonate/wall/01.webp", label: "Homepage hero" },
     { src: "/projects/resonate/wall/02.webp", label: "Name and role chips" },
@@ -80,6 +93,7 @@ export const projectWalls: Record<string, { src: string; label: string }[]> = {
 
 /** Each project's logo for the Story stage, from the live sites; Hustle & Muscle's from the Figma file */
 export const projectLogos: Record<string, string> = {
+  cishifts: "/nda/cishifts/logo.png",
   "oh-yvi": "/projects/oh-yvi/logo.png",
   "the-brahmans-journal": "/projects/the-brahmans-journal/logo.png",
   "hustle-and-muscle": "/projects/hustle-and-muscle/logo.png",

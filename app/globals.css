@@ -272,6 +272,17 @@
   }
 }
 
+/* The Story stage's chapter timer: the current chapter's pill on the rail fills over 8 seconds,
+   and the chapter moves on when it ends (ProjectExplorer). transform only, so it stays on the compositor. */
+.chapter-fill {
+  transform-origin: top;
+  animation: chapter-fill 8s linear forwards;
+}
+@keyframes chapter-fill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
 /* …and no hard edge where the wall's box starts on the left or ends at the bottom */
 .wall-edge {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 14%), linear-gradient(to top, transparent, #000 16%);
