@@ -19,7 +19,7 @@ import { WallZoom } from "./WallZoom";
 import { TouchWall } from "./TouchWall";
 import DriftWall, { type DriftWallItem } from "@/components/reactbits/DriftWall";
 import { darkStages, projectLogos, projectWalls } from "@/content/walls";
-import { MenuBarMenu, menuTitleClass, touchTitleClass, type MenuEntry } from "./MenuBarMenu";
+import { MenuBarMenu, menuTitleClass, touchTitleClass, touchTitleDarkClass, type MenuEntry } from "./MenuBarMenu";
 
 /*
  * The project page (Figma "Project detail page variations", D, Dec 2026).
@@ -125,6 +125,9 @@ export function ProjectExplorer({
     [entries.length],
   );
   const theme = stageTheme[darkStages.has(project.slug) ? "dark" : "light"];
+  // Tablets and phones: the Story view of a project with black screens is dark too
+  const touchDark = darkStages.has(project.slug) && view === "story" && !locked;
+  const touchTheme = touchDark ? stageTheme.dark : stageTheme.light;
 
   // The stage moves to the next chapter every 8 seconds (the rail's fill is the timer). It holds
   // while you read (pointer over the text, or keyboard focus there), while anything is open on top,
@@ -255,7 +258,7 @@ export function ProjectExplorer({
 
   // The four menu titles, in the desktop bar ("bar") or the tablet and phone row ("touch")
   const menus = (kind: "bar" | "touch") => {
-    const titleClassName = kind === "bar" ? menuTitleClass : touchTitleClass;
+    const titleClassName = kind === "bar" ? menuTitleClass : touchDark ? touchTitleDarkClass : touchTitleClass;
     const current = !menu && !about;
     return (
       <>
@@ -365,7 +368,7 @@ export function ProjectExplorer({
   );
   const visitButton =
     primary && !locked ? (
-      <a href={primary.href} target="_blank" rel="noopener" aria-label={`${primary.label} (opens in a new tab)`} className={cn(circle, "bg-notch hover:bg-ink-soft")}>
+      <a href={primary.href} target="_blank" rel="noopener" aria-label={`${primary.label} (opens in a new tab)`} className={cn(circle, "bg-notch hover:bg-ink-soft", touchDark && "ring-paper/30 ring-1")}>
         <Icon src="/icons/project/arrow-up-right-white.svg" w={17.3086} h={17.2968} />
       </a>
     ) : null;
@@ -451,7 +454,7 @@ export function ProjectExplorer({
       </div>
 
       {/* ===== Tablets and phones: the menus, and on tablets the status, dates and share ===== */}
-      <div data-project-menus className="menubar:hidden relative z-20 -mx-2 flex items-center justify-between gap-4 pt-2 md:mx-0">
+      <div data-project-menus className={cn("menubar:hidden relative z-20 -mx-2 flex items-center justify-between gap-4 pt-2 md:mx-0", touchDark && "text-paper")}>
         <nav aria-label={`${project.name} menu`} className="flex min-w-0 items-center gap-2">
           {!locked && menus("touch")}
         </nav>
@@ -470,7 +473,7 @@ export function ProjectExplorer({
                 </>
               )}
             </span>
-            <span className="text-host-text flex h-12 items-center px-4 text-sm font-medium whitespace-nowrap">{project.years}</span>
+            <span className={cn("flex h-12 items-center px-4 text-sm font-medium whitespace-nowrap", touchDark ? "text-on-dark-muted" : "text-host-text")}>{project.years}</span>
           </div>
           {shareButton}
         </div>
@@ -498,8 +501,8 @@ export function ProjectExplorer({
                     gradual blur) down behind everything; the menus and the chapter sit on top of it,
                     so some pictures pass under the text. The chapters read across, the current one
                     first and the next ones fading and blurred to the right. */}
-                <div className="menubar:hidden relative flex min-h-140 flex-col md:min-h-160">
-                  <TouchWall>
+                <div className={cn("menubar:hidden relative flex min-h-170 flex-col md:min-h-220", touchDark && "text-paper")}>
+                  <TouchWall dark={touchDark}>
                     <DriftWall
                       items={wall}
                       onSelect={setZoom}
@@ -517,15 +520,16 @@ export function ProjectExplorer({
                       fade={0.35}
                       dim={0.9}
                       parallax={0}
-                      overlayColor="#ffffff"
-                      tileBackground="var(--color-placeholder)"
+                      overlayColor={touchDark ? "#232323" : "#ffffff"}
+                      tileBackground={touchDark ? "#393939" : "var(--color-placeholder)"}
                     />
                   </TouchWall>
                   <h1 className="sr-only">
                     {project.name} · {project.kind}
                   </h1>
                   <div
-                    className="pointer-events-none relative z-10 flex flex-col"
+                    // Sits lower than the menus, so the pictures at the top can be seen first
+                    className="pointer-events-none relative z-10 mt-48 flex flex-col md:mt-80"
                     onPointerEnter={() => setReading(true)}
                     onPointerLeave={() => setReading(false)}
                   >
@@ -540,7 +544,7 @@ export function ProjectExplorer({
                               key={e.label}
                               type="button"
                               onClick={() => pick(chapter + 1 + n)}
-                              className={cn(wheelItem, stageTheme.light.wheel, stageTheme.light.tone[n], "pointer-events-auto shrink-0 text-2xl md:text-3xl")}
+                              className={cn(wheelItem, touchTheme.wheel, touchTheme.tone[n], "pointer-events-auto shrink-0 text-2xl md:text-3xl")}
                             >
                               {e.label}
                             </button>
@@ -557,20 +561,20 @@ export function ProjectExplorer({
                           <span className="flex h-1.25 gap-1.25">
                             {entries.map((e, i) =>
                               i === chapter ? (
-                                <span key={e.label} className="bg-ink/25 relative w-5.5 overflow-hidden rounded-full">
+                                <span key={e.label} className={cn("relative w-5.5 overflow-hidden rounded-full", touchTheme.off)}>
                                   <span
-                                    className={cn("bg-ink/80 absolute inset-0 rounded-full", autoplay && "chapter-fill-x")}
+                                    className={cn("absolute inset-0 rounded-full", touchTheme.on, autoplay && "chapter-fill-x")}
                                     style={autoplay ? { animationPlayState: paused ? "paused" : "running" } : undefined}
                                     onAnimationEnd={() => pick(chapter + 1)}
                                   />
                                 </span>
                               ) : (
-                                <span key={e.label} className="bg-ink/25 w-1.25 rounded-full" />
+                                <span key={e.label} className={cn("w-1.25 rounded-full", touchTheme.off)} />
                               ),
                             )}
                           </span>
                         </button>
-                        <p className="text-body text-lg leading-relaxed md:text-xl">{entry.body}</p>
+                        <p className={cn("text-lg leading-relaxed md:text-xl", touchDark ? "text-on-dark-muted" : "text-body")}>{entry.body}</p>
                       </motion.div>
                     </AnimatePresence>
                   </div>

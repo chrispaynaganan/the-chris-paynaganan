@@ -37,6 +37,9 @@ export const menuTitleClass =
 /** Tablets and phones (Figma "Portfolio", tablet and phone frames): 48px tall, 14px medium, a grey pill when current */
 export const touchTitleClass =
   "flex h-12 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:bg-placeholder aria-expanded:bg-placeholder data-current:bg-placeholder";
+/** The same on a dark Story stage (projects with black screens) */
+export const touchTitleDarkClass =
+  "flex h-12 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:bg-paper/10 aria-expanded:bg-paper/15 data-current:bg-paper/15";
 
 const itemClass =
   "flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-left text-caption outline-none hover:bg-notch hover:text-paper focus-visible:bg-notch focus-visible:text-paper menubar:h-7.5";
@@ -79,8 +82,12 @@ export function MenuBarMenu({
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
   useEffect(() => {
     if (!open || !portal) return;
-    const r = triggerRef.current?.getBoundingClientRect();
-    if (r) setAt({ top: r.bottom + 6, left: r.left });
+    // The desktop bar and the tablet/phone row both hold these menus and share one "open" state;
+    // only the copy whose title is on screen (not display: none) draws its menu
+    const t = triggerRef.current;
+    if (!t || t.offsetParent === null) return setAt(null);
+    const r = t.getBoundingClientRect();
+    setAt({ top: r.bottom + 6, left: r.left });
   }, [open, portal]);
 
   // Opening puts focus on the checked item (or the first one), like a native menu
