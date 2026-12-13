@@ -5,6 +5,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 // means the mobile tab bar is styled from the first paint (no layout shift).
 import "glisse/styles.css";
 import "./globals.css";
+import { SEO_DESCRIPTION, SEO_TITLE, SITE_URL } from "@/lib/seo";
 
 const livvic = Livvic({
   subsets: ["latin"],
@@ -15,11 +16,16 @@ const livvic = Livvic({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.chrispaynaganan.com"),
-  title: { default: "Chris Paynaganan — Product & Experience Designer", template: "%s · Chris Paynaganan" },
-  description:
-    "Product & Experience Designer based in Batangas. Healthcare, maritime, coaching and voice projects, written up like diary entries.",
-  openGraph: { type: "website", siteName: "Chris Paynaganan", locale: "en_PH" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SEO_TITLE, template: "%s · Chris Paynaganan" },
+  description: SEO_DESCRIPTION,
+  applicationName: "Chris Paynaganan",
+  authors: [{ name: "Chris Paynaganan", url: SITE_URL }],
+  creator: "Chris Paynaganan",
+  openGraph: { type: "website", siteName: "Chris Paynaganan", locale: "en_PH", title: SEO_TITLE, description: SEO_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SEO_TITLE, description: SEO_DESCRIPTION },
+  // Search Console's "HTML tag" check: paste only the content="…" value into this Vercel variable.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

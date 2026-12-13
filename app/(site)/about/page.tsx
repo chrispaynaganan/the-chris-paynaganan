@@ -10,7 +10,7 @@ import { HostCard } from "@/components/about/HostCard";
 import { Timeline } from "@/components/about/Timeline";
 import { timeline } from "@/content/timeline";
 
-export const metadata: Metadata = { title: "About Chris" };
+export const metadata: Metadata = { title: "About Chris", alternates: { canonical: "/about" } };
 
 const chip = "rounded-full border border-line-strong px-3.5 py-2 text-sm transition hover:border-ink";
 

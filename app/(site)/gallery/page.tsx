@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getSite } from "@/lib/content";
 import { GalleryGrid } from "./GalleryGrid";
 
-export const metadata: Metadata = { title: "Gallery" };
+export const metadata: Metadata = { title: "Gallery", alternates: { canonical: "/gallery" } };
 
 export default async function GalleryPage() {
   const site = await getSite();

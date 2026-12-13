@@ -12,8 +12,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = await getProject(slug);
   if (!p) return {};
-  if (p.locked) return { title: `${p.name}: ${p.kind}`, description: `${p.name} is under NDA. Ask Chris for the password.`, robots: { index: false } };
-  return { title: `${p.name}: ${p.kind}`, description: p.entries[0]?.body };
+  if (p.locked) return { title: `${p.name}: ${p.kind}`, description: `${p.name} is under NDA. Ask Chris for the password.`, robots: { index: false }, alternates: { canonical: `/projects/${slug}` } };
+  const description = p.entries[0]?.body;
+  return {
+    title: `${p.name}: ${p.kind}`,
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: { title: `${p.name}: ${p.kind} · Chris Paynaganan`, description, url: `/projects/${slug}` },
+  };
 }
 
 // Static for everyone. Visitors who unlocked an NDA project (or the Studio owner) are

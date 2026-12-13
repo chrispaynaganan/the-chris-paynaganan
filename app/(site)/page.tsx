@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, ViewTransition } from "react";
 import { getProjects, getSite } from "@/lib/content";
@@ -7,6 +8,9 @@ import { HowIWork } from "@/components/home/HowIWork";
 import { Reviews } from "@/components/home/Reviews";
 import { BusinessBand } from "@/components/home/BusinessBand";
 import { Reveal } from "@/components/motion/Reveal";
+import { SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const slide = {
   enter: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
@@ -15,9 +19,29 @@ const slide = {
 
 export default async function HomePage() {
   const [projects, site] = await Promise.all([getProjects(), getSite()]);
+  // Tells Google who the site is about, so a search for the name can show it as one person.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#chris`,
+        name: site.name,
+        alternateName: "Mark Christian Paynaganan",
+        jobTitle: "Product Designer",
+        url: SITE_URL,
+        email: `mailto:${site.email}`,
+        address: { "@type": "PostalAddress", addressLocality: "Lipa City", addressRegion: "Batangas", addressCountry: "PH" },
+        knowsAbout: ["Product design", "UX design", "UI design", "Design systems", "Web development"],
+        sameAs: site.socials.map((s) => s.url),
+      },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: site.name, publisher: { "@id": `${SITE_URL}/#chris` } },
+    ],
+  };
   return (
     <ViewTransition enter={slide.enter} exit={slide.exit} default="none">
       <main className="mx-auto flex max-w-site flex-col gap-24 px-gutter pt-12 pb-15 md:pt-26">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <ProjectExplorer
           projects={projects}
           intro={

@@ -8,7 +8,7 @@ import { projectLogos } from "@/content/walls";
 import { SystemCard, Swatches } from "@/components/systems/SystemCard";
 import { fontClass } from "./fonts";
 
-export const metadata: Metadata = { title: "Systems" };
+export const metadata: Metadata = { title: "Systems", alternates: { canonical: "/systems" } };
 
 /**
  * The design systems behind the projects. The two with a written-up system lead, each shown as

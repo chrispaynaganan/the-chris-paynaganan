@@ -13,7 +13,11 @@ import { Check, ChevronDown, X } from "lucide-react";
 import { ProcessTabs } from "@/components/business/ProcessTabs";
 import { CallAgenda } from "@/components/business/CallAgenda";
 
-export const metadata: Metadata = { title: "Chris for Business" };
+export const metadata: Metadata = {
+  title: "Chris for Business",
+  description:
+    "Websites and apps for small businesses in Batangas and across the Philippines, designed and built by Chris Paynaganan, from Figma to a live site.",
+  alternates: { canonical: "/business" } };
 
 /** A section heading, left-aligned. */
 function Chapter({ title, id }: { title: string; id: string }) {

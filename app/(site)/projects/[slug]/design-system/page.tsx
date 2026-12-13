@@ -10,7 +10,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProject(slug);
-  return p ? { title: `Design system · ${p.name}` } : {};
+  return p ? { title: `Design system · ${p.name}`, alternates: { canonical: `/projects/${slug}/design-system` }, ...(p.locked ? { robots: { index: false } } : {}) } : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

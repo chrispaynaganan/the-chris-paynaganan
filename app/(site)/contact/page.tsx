@@ -5,7 +5,7 @@ import { getSite } from "@/lib/content";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
 
 export default async function ContactPage() {
   const site = await getSite();

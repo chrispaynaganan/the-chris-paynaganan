@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLegal } from "@/lib/content";
 import { LegalPage } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = { title: "Privacy policy", alternates: { canonical: "/privacy-policy" } };
 
 export default async function Page() {
   const doc = await getLegal("privacy");
