@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSearchDock } from "@/components/home/SearchDock";
 import { NotchSuggestions, MobileSearchSheet } from "./NotchSearch";
+import { LazyGlassSurface } from "@/components/ui/LazyGlass";
 import { BlurCover } from "./BlurCover";
 import { useSiteSwitch } from "./SiteSwitch";
 import { useSitePath } from "./useSitePath";
@@ -325,7 +326,10 @@ export function Header({
             // icon keeps it small, so those can be used where they are
             onPointerLeave={() => setPointing(false)}
             // Keyboard focus opens it (so the links can be reached); a click's focus doesn't
-            onFocus={(e) => (e.target as HTMLElement).matches(":focus-visible") && setFocused(true)}
+            onFocus={(e) =>
+              (e.target as HTMLElement).matches(":focus-visible") &&
+              setFocused(true)
+            }
             onBlur={(e) =>
               !e.currentTarget.contains(e.relatedTarget as Node | null) &&
               setFocused(false)
@@ -367,7 +371,10 @@ export function Header({
                     transition={swap}
                     className="absolute inset-x-0 top-0 flex h-12 items-center justify-center gap-16.25"
                   >
-                    <span onPointerEnter={() => setPointing(true)} className="flex">
+                    <span
+                      onPointerEnter={() => setPointing(true)}
+                      className="flex"
+                    >
                       {logo}
                     </span>
                     <div className="flex items-center gap-8">
@@ -409,7 +416,11 @@ export function Header({
               // When the tools pill melts away, the links pill slides over to the centre (half of 105 + 15)
               // A full pill (Figma: radius 30 on a 48px bar) that opens into a rounded panel for search.
               // The radius is animated rather than a class, so it stays a true circle, not a squircle.
-              animate={{ height: expanded ? 203 : 48, x: expanded ? 60 : 0, borderRadius: expanded ? 32 : 24 }}
+              animate={{
+                height: expanded ? 203 : 48,
+                x: expanded ? 60 : 0,
+                borderRadius: expanded ? 32 : 24,
+              }}
               transition={shape}
               className="bg-notch text-paper relative w-134.5 overflow-hidden"
             >
@@ -472,25 +483,55 @@ export function Header({
           {/* On short screens (phones held sideways) the top row scrolls away with the page */}
           <div
             style={{ viewTransitionName: "site-header" }}
-            className={cn("short:absolute fixed inset-x-0 top-0 z-30", onProject && "hidden")}
+            className={cn(
+              "short:absolute fixed inset-x-0 top-0 z-30",
+              onProject && "hidden",
+            )}
           >
             <Link
               href="/"
               aria-label="Chris Paynaganan, home"
               className="safe-top-4 absolute left-6 flex size-12 items-center justify-center"
             >
-              <Icon src="/icons/notch/logo-black-mobile.svg" w={38} h={18} />
+              <Icon
+                src={
+                  dark
+                    ? "/icons/notch/logo-white-mobile.svg"
+                    : "/icons/notch/logo-black-mobile.svg"
+                }
+                w={38}
+                h={18}
+              />
             </Link>
-            <button
-              id="mobile-search-button"
-              type="button"
-              onClick={openMobileSearch}
-              aria-expanded={mobileOpen}
-              aria-label="Search the projects"
-              className="safe-top-4 bg-notch absolute right-4 flex size-12 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
-            >
-              <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
-            </button>
+            {dark ? (
+              // Chris for Business: the same black liquid glass as the tab bar
+              // Positioned by a wrapper: Glisse's glass sets its own position: relative
+              <div className="safe-top-4 absolute right-4">
+                <LazyGlassSurface className="glass-round size-12">
+                  <button
+                    id="mobile-search-button"
+                    type="button"
+                    onClick={openMobileSearch}
+                    aria-expanded={mobileOpen}
+                    aria-label="Search the projects"
+                    className="relative flex size-full cursor-pointer items-center justify-center transition-transform duration-150 ease-out active:scale-95"
+                  >
+                    <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
+                  </button>
+                </LazyGlassSurface>
+              </div>
+            ) : (
+              <button
+                id="mobile-search-button"
+                type="button"
+                onClick={openMobileSearch}
+                aria-expanded={mobileOpen}
+                aria-label="Search the projects"
+                className="safe-top-4 bg-notch absolute right-4 flex size-12 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-95"
+              >
+                <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
+              </button>
+            )}
           </div>
           {mobileOpen && (
             <MobileSearchSheet

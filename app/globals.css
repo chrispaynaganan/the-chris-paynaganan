@@ -432,45 +432,26 @@ body:has([data-stage="dark"]) {
 }
 
 /* ===== Phone tab bar (Liquid Glass, components/layout/MobileTabBar.tsx) =====
-   iOS 26 proportions: a 60px bar (52px tabs + 4px inset) beside a 60px round button,
-   the four tabs sharing whatever width the phone has. */
+   iOS 26 proportions: a 60px capsule (52px tabs + 4px inset) beside a 60px circle, the four
+   tabs sharing whatever width the phone has. Capsules and circles stay true capsules and circles
+   (as on iOS): a squircle only changes rounded rectangles, and forcing one here squares the ends
+   off and pulls them away from Glisse's lens and rim, which are drawn for round ends. */
 .mobile-tab-bar {
   --tab-bar-height: 3.75rem;
-  --sq: calc(var(--tab-bar-height) / 2);
 }
 .mobile-tab-bar .lg-tab-bar {
   --lg-tab-height: calc(var(--tab-bar-height) - 0.5rem);
   --lg-tab-width: calc((100vw - 2rem - var(--tab-bar-height) - 0.75rem - 0.5rem) / 4);
   color: var(--lg-foreground);
 }
-.mobile-tab-bar .tab-bar-button {
-  border-radius: var(--sq);
+.glass-round {
+  border-radius: 9999px;
   color: var(--lg-foreground);
 }
-
-/* Squircles: native where the browser draws corner-shape (Chrome, Edge, Android) */
-@supports (corner-shape: squircle) {
-  .mobile-tab-bar :is(.lg-tab-bar, .lg-tab-bar *, .tab-bar-button) {
-    corner-shape: squircle;
-  }
-}
-/* ...and a drawn superellipse elsewhere (Safari, every iPhone browser). Each corner is one cubic
-   whose handles sit 9% of the radius from the corner, which lands the 45° point where a
-   superellipse(2) puts it. Clips only the glass, so the selection lens can still grow past it. */
-@supports (clip-path: shape(from 0 0, line to 0 0)) and (not (corner-shape: squircle)) {
-  .mobile-tab-bar :is(.lg-tab-bar-glass, .tab-bar-button) {
-    --h: calc(var(--sq) * 0.09);
-    clip-path: shape(
-      from var(--sq) 0,
-      line to calc(100% - var(--sq)) 0,
-      curve to 100% var(--sq) with calc(100% - var(--h)) 0 / 100% var(--h),
-      curve to calc(100% - var(--sq)) 100% with 100% calc(100% - var(--h)) / calc(100% - var(--h)) 100%,
-      line to var(--sq) 100%,
-      curve to 0 var(--sq) with var(--h) 100% / 0 calc(100% - var(--h)),
-      curve to var(--sq) 0 with 0 var(--h) / var(--h) 0,
-      close
-    );
-  }
+/* On Chris for Business the glass is black, not Glisse's dark grey */
+:is(.mobile-tab-bar, header)[data-theme="dark"] {
+  --lg-glass: rgb(10 10 10 / 0.6);
+  --lg-glass-active: rgb(40 40 40 / 0.62);
 }
 
 /* No grey flash when tapping interactive cards on mobile (React Bits PixelCard) */

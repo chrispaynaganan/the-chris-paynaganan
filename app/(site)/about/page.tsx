@@ -18,13 +18,17 @@ export default async function AboutPage() {
   const [site, projects, passport] = await Promise.all([getSite(), getProjects(), getPassport()]);
 
   return (
-    <main className="mx-auto flex max-w-site flex-col gap-16 px-gutter pt-12 pb-20">
-      <div className="flex flex-wrap items-start gap-16">
-        <aside className="flex w-full flex-col gap-5 md:sticky md:top-20 md:w-80 md:shrink-0">
+    // overflow-x-clip: the passport stamps start scaled up before they land, which would
+    // otherwise widen the page sideways on phones and tablets
+    <main className="mx-auto flex max-w-site flex-col gap-16 overflow-x-clip px-gutter pt-12 pb-20">
+      {/* Phones and tablets: cards on top (side by side on tablets), story below.
+          Laptops: the cards stay put in a left column while the story scrolls. */}
+      <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
+        <aside className="grid w-full gap-5 md:grid-cols-2 md:items-start lg:sticky lg:top-20 lg:w-80 lg:shrink-0 lg:grid-cols-1">
           <HostCard site={site} projects={projects} passport={passport} />
         </aside>
 
-        <div className="flex min-w-0 flex-1 basis-lg flex-col gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
           <Reveal>
           <section className="flex animate-fade-up flex-col gap-4 border-b border-line pb-8">
             <h1 className="text-4xl font-medium tracking-tight md:text-hero">About Chris</h1>

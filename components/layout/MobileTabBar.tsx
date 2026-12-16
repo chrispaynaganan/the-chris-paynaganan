@@ -47,7 +47,6 @@ function current(pathname: string) {
  * In Chromium (Android Chrome, desktop Chrome/Edge) the glass refracts the page scrolling under it
  * through an SVG displacement backdrop-filter; WebKit (every iPhone browser) can't run SVG filters
  * in backdrop-filter, so there it falls back to blur + saturation with the same rim and lens.
- * Corners are squircles: corner-shape where supported, a clip-path shape() elsewhere (globals.css).
  * Project pages show their own bottom bar instead.
  */
 export function MobileTabBar() {
@@ -58,6 +57,8 @@ export function MobileTabBar() {
   return (
     <div
       style={{ viewTransitionName: "tab-bar" }}
+      // Black glass with white labels on Chris for Business, clear glass with black ones elsewhere
+      data-theme={dark ? "dark" : undefined}
       className="mobile-tab-bar safe-bottom-4 fixed inset-x-4 z-40 flex items-center gap-3 md:hidden"
     >
       <LazyTabBar
@@ -66,7 +67,7 @@ export function MobileTabBar() {
         value={current(pathname)}
         link={Link}
       />
-      <LazyGlassSurface className="tab-bar-button size-15 shrink-0">
+      <LazyGlassSurface className="glass-round size-15 shrink-0">
         <Link
           href={href}
           prefetch={false}
@@ -80,13 +81,15 @@ export function MobileTabBar() {
           {dark ? (
             <Folder aria-hidden className="size-6" strokeWidth={1.5} />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- icon from the design
-            <img
-              src="/icons/notch/briefcase-24.svg"
-              alt=""
+            // The design's briefcase, drawn in the label colour (the file itself is white)
+            <span
               aria-hidden
-              width={24}
-              height={20}
+              className="h-5 w-6 bg-current"
+              style={{
+                mask: "url(/icons/notch/briefcase-24.svg) center / contain no-repeat",
+                WebkitMask:
+                  "url(/icons/notch/briefcase-24.svg) center / contain no-repeat",
+              }}
             />
           )}
         </Link>

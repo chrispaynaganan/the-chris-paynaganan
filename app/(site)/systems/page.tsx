@@ -22,14 +22,14 @@ export default async function SystemsPage() {
   const more = moreSystems.filter((s) => bySlug.has(s.slug));
 
   return (
-    <main className="mx-auto flex max-w-site flex-col gap-10 px-gutter pt-12 pb-20 md:pt-26">
+    <main className="mx-auto flex max-w-site flex-col gap-10 overflow-x-clip px-gutter pt-12 pb-20 md:pt-26">
       <div className="flex max-w-2xl flex-col gap-4">
         <h1 className="text-4xl font-medium tracking-tight md:text-hero">Systems</h1>
         <p className="text-muted">The design systems behind my projects: the colours, type and rules each one is built from, open to read.</p>
       </div>
 
       {featured.length > 0 && (
-        <section aria-label="Design systems" className="grid gap-5 lg:grid-cols-2">
+        <section aria-label="Design systems" className="grid gap-4 md:grid-cols-2 lg:gap-5">
           {featured.map((s) => {
             const p = bySlug.get(s.slug)!;
             return (
