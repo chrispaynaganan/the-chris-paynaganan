@@ -56,6 +56,7 @@
 }
 
 .glass-surface__canvas,
+.glass-surface__lens,
 .glass-surface__frame {
   position: absolute;
   inset: 0;
@@ -63,6 +64,10 @@
   height: 100%;
   border-radius: inherit;
   pointer-events: none;
+}
+
+.glass-surface__lens {
+  transform: translateZ(0);
 }
 
 .glass-surface__frame {
@@ -170,8 +175,7 @@
   outline-offset: 2px;
 }
 
-  /* Added for this site: pick the light or dark glass. The build turns light-dark() into
-     variables that only a color-scheme set in CSS (not inline) switches, so set it here. */
+  /* Which side of light-dark() the glass uses: clear on the portfolio, smoky on the business page */
   .glass-scheme-light {
     color-scheme: light;
   }

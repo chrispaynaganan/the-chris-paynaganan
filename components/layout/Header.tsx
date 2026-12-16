@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import GradualBlur from "@/components/reactbits/GradualBlur";
 import { useSearchDock } from "@/components/home/SearchDock";
 import { NotchSuggestions, MobileSearchSheet } from "./NotchSearch";
-import { LazyGlassSurface } from "@/components/ui/LazyGlass";
+import { NavGlass } from "./NavGlass";
 import { BlurCover } from "./BlurCover";
 import { useSiteSwitch } from "./SiteSwitch";
 import { useSitePath } from "./useSitePath";
@@ -505,20 +505,19 @@ export function Header({
             </Link>
             {dark ? (
               // Chris for Business: the same black liquid glass as the tab bar
-              // Positioned by a wrapper: Glisse's glass sets its own position: relative
               <div className="safe-top-4 absolute right-4">
-                <LazyGlassSurface className="glass-round size-12">
+                <NavGlass dark width={48} height={48}>
                   <button
                     id="mobile-search-button"
                     type="button"
                     onClick={openMobileSearch}
                     aria-expanded={mobileOpen}
                     aria-label="Search the projects"
-                    className="relative flex size-full cursor-pointer items-center justify-center transition-transform duration-150 ease-out active:scale-95"
+                    className="flex size-full cursor-pointer items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95"
                   >
                     <Icon src="/icons/notch/search-20.svg" w={20} h={20} />
                   </button>
-                </LazyGlassSurface>
+                </NavGlass>
               </div>
             ) : (
               <button

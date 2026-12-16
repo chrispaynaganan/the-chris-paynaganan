@@ -191,24 +191,3 @@ export function LazyMenu(props: MenuProps) {
   );
 }
 
-type GlassProps = ComponentProps<Glisse["Glass"]>;
-
-/**
- * glisse's Glass (a plain glass surface that bends what's behind it in Chromium), as the same
- * markup without the lens until the glass loads.
- */
-export function LazyGlassSurface({ className, children, ...props }: GlassProps) {
-  const mod = useGlisse();
-  const { held, handlers } = useHold();
-  if (mod && !held)
-    return (
-      <mod.Glass className={className} {...props}>
-        {children}
-      </mod.Glass>
-    );
-  return (
-    <div {...props} {...handlers} className={["lg-glass", className].filter(Boolean).join(" ")}>
-      {children}
-    </div>
-  );
-}

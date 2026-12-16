@@ -431,27 +431,11 @@ body:has([data-stage="dark"]) {
   font-size: var(--text-sm);
 }
 
-/* ===== Phone tab bar (Liquid Glass, components/layout/MobileTabBar.tsx) =====
-   iOS 26 proportions: a 60px capsule (52px tabs + 4px inset) beside a 60px circle, the four
-   tabs sharing whatever width the phone has. Capsules and circles stay true capsules and circles
-   (as on iOS): a squircle only changes rounded rectangles, and forcing one here squares the ends
-   off and pulls them away from Glisse's lens and rim, which are drawn for round ends. */
-.mobile-tab-bar {
-  --tab-bar-height: 3.75rem;
-}
-.mobile-tab-bar .lg-tab-bar {
-  --lg-tab-height: calc(var(--tab-bar-height) - 0.5rem);
-  --lg-tab-width: calc((100vw - 2rem - var(--tab-bar-height) - 0.75rem - 0.5rem) / 4);
-  color: var(--lg-foreground);
-}
-.glass-round {
-  border-radius: 9999px;
-  color: var(--lg-foreground);
-}
-/* On Chris for Business the glass is black, not Glisse's dark grey */
-:is(.mobile-tab-bar, header)[data-theme="dark"] {
-  --lg-glass: rgb(10 10 10 / 0.6);
-  --lg-glass-active: rgb(40 40 40 / 0.62);
+/* ===== Phone nav glass (components/layout/NavGlass.tsx) =====
+   The tab bar, the briefcase and the business search button lay out their own contents edge to
+   edge, so GlassSurface's default content padding goes. */
+.nav-glass .glass-surface__content {
+  padding: 0;
 }
 
 /* No grey flash when tapping interactive cards on mobile (React Bits PixelCard) */
