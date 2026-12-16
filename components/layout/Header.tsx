@@ -482,9 +482,9 @@ export function Header({
         <div className="md:hidden">
           {/* On short screens (phones held sideways) the top row scrolls away with the page */}
           <div
-            style={{ viewTransitionName: "site-header" }}
+            // Named only during page transitions (see vt-tab-bar): it holds the business glass search
             className={cn(
-              "short:absolute fixed inset-x-0 top-0 z-30",
+              "vt-site-header short:absolute fixed inset-x-0 top-0 z-30",
               onProject && "hidden",
             )}
           >

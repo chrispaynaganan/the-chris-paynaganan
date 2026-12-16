@@ -437,6 +437,15 @@ body:has([data-stage="dark"]) {
 .nav-glass .glass-surface__content {
   padding: 0;
 }
+/* An element with a view-transition-name is a backdrop root: anything glass inside it sees only
+   what's inside that element, not the page, so it can't refract. The phone bars take their names
+   only while a page transition is running, which is when the names are needed. */
+:root:active-view-transition .vt-tab-bar {
+  view-transition-name: tab-bar;
+}
+:root:active-view-transition .vt-site-header {
+  view-transition-name: site-header;
+}
 
 /* No grey flash when tapping interactive cards on mobile (React Bits PixelCard) */
 @utility no-tap-highlight {

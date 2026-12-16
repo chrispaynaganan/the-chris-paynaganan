@@ -61,8 +61,9 @@ export function MobileTabBar() {
 
   return (
     <div
-      style={{ viewTransitionName: "tab-bar" }}
-      className="safe-bottom-4 fixed inset-x-4 z-40 flex items-center gap-3 md:hidden"
+      // Named for page transitions only while one runs (vt-tab-bar in globals.css): a standing
+      // view-transition-name cuts the glass off from the page behind it, so nothing refracts
+      className="vt-tab-bar safe-bottom-4 fixed inset-x-4 z-40 flex items-center gap-3 md:hidden"
     >
       <div className="min-w-0 flex-1">
         <NavGlass dark={dark} width="100%" height={H}>

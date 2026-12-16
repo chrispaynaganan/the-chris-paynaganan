@@ -28,17 +28,17 @@ export function NavGlass({
       width={width}
       height={height}
       borderRadius={height / 2}
-      distortionScale={-90}
+      distortionScale={-140}
       redOffset={0}
-      greenOffset={3}
-      blueOffset={6}
-      borderWidth={0.2}
+      greenOffset={6}
+      blueOffset={12}
+      borderWidth={0.25}
       blur={11}
       displace={0.5}
       brightness={50}
       opacity={0.93}
       saturation={1.4}
-      backgroundOpacity={dark ? 0.6 : 0.25}
+      backgroundOpacity={dark ? 0.5 : 0.06}
       className={cn(
         "nav-glass",
         dark ? "glass-scheme-dark text-paper" : "glass-scheme-light text-ink",
